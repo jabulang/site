@@ -50,6 +50,14 @@ if (($userPath -split ";") -notcontains $bin) {
 }
 if (($env:Path -split ";") -notcontains $bin) { $env:Path += ";$bin" }
 
+# Smart App Control (Windows 11) blocks programs without a digital signature, Jabu included.
+$sac = (Get-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy" -Name VerifiedAndReputablePolicyState -ErrorAction SilentlyContinue).VerifiedAndReputablePolicyState
+if ($sac -eq 1) {
+    Write-Host ""
+    Write-Host "Attention: Smart App Control is on, and it will block jabu.exe and the programs it builds." -ForegroundColor Yellow
+    Write-Host "Turn it off in: Windows Security > App & browser control > Smart App Control settings > Off" -ForegroundColor Yellow
+}
+
 if ($current) {
     Write-Host "Jabu was updated to $version"
     return
