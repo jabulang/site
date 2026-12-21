@@ -110,9 +110,9 @@ export const library = [
   { title: "Texto", text: "Interpolação, split, replace, slice e mais. Acento conta como uma letra.", href: "/docs/texto/" },
   { title: "Listas e mapas", text: "Com tipo, em ordem, e copiados quando você passa pra frente.", href: "/docs/colecoes/" },
   { title: "Erros no tipo", text: "Uma função mostra que pode falhar, e erro esquecido não compila.", href: "/docs/opcionais-e-erros/" },
-  { title: "jabu/http", text: "Servidor com rotas, parâmetros e JSON, e fetch pra chamar outras APIs.", href: "/docs/std/http/" },
-  { title: "jabu/json", text: "Lê e monta JSON, com erro dizendo onde está o problema.", href: "/docs/std/json/" },
-  { title: "jabu/fs", text: "Arquivos e pastas: ler, escrever, listar e criar.", href: "/docs/std/fs/" },
+  { title: "jabu/http", text: "Servidor com rotas, parâmetros e JSON, e fetch pra chamar outras APIs.", href: "/docs/jabu/http/" },
+  { title: "jabu/json", text: "Lê e monta JSON, com erro dizendo onde está o problema.", href: "/docs/jabu/json/" },
+  { title: "jabu/fs", text: "Arquivos e pastas: ler, escrever, listar e criar.", href: "/docs/jabu/fs/" },
   { title: "Módulos e pacotes", text: "Divida em arquivos, importe só o que precisa e instale pacotes.", href: "/docs/modulos-e-pacotes/" },
   { title: "Memória automática", text: "Um coletor de lixo libera o que não é mais usado. Nada de free.", href: "/docs/memoria/" },
 ];

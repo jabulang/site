@@ -89,6 +89,12 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  // Links antigos: "/docs/std/http/" -> "/docs/jabu/http/"
+  if (path.startsWith("/docs/std/")) {
+    response.writeHead(301, { Location: `/docs/jabu/${encodeURI(path.slice(10))}${url.search}` }).end();
+    return;
+  }
+
   // "/docs/texto" -> "/docs/texto/"
   if (!path.endsWith("/") && (await load(`${path}/index.html`))) {
     response.writeHead(301, { Location: `${encodeURI(path)}/${url.search}` }).end();

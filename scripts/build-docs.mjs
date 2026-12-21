@@ -24,6 +24,8 @@ function urlOf(file) {
   if (file === "README.md") return "/docs/";
   const parts = file.replace(/\.md$/, "").split("/");
   parts[parts.length - 1] = parts[parts.length - 1].replace(/^\d+-/, "");
+  // As páginas da biblioteca padrão ficam em /docs/jabu/, igual ao import (os arquivos continuam em std/).
+  if (parts[0] === "std") parts[0] = "jabu";
   return `/docs/${parts.join("/")}/`;
 }
 
