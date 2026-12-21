@@ -3,7 +3,7 @@ export type Example = { id: string; label: string; file: string; code: string; o
 
 export const heroExample = {
   file: "main.jabu",
-  code: `import std/http
+  code: `import jabu/http
 
 fn ola(req: http.Request): http.Response {
     let nome = req.params["nome"]
@@ -74,7 +74,7 @@ fn main() {
     id: "json",
     label: "JSON",
     file: "json.jabu",
-    code: `import std/json
+    code: `import jabu/json
 
 fn main() {
     var user = json.object()
@@ -91,7 +91,7 @@ fn main() {
     id: "arquivos",
     label: "Arquivos",
     file: "notas.jabu",
-    code: `import std/fs
+    code: `import jabu/fs
 
 fn main() {
     fs.write("notas.txt", "comprar pão\\n") catch e {
@@ -110,9 +110,9 @@ export const library = [
   { title: "Texto", text: "Interpolação, split, replace, slice e mais. Acento conta como uma letra.", href: "/docs/texto/" },
   { title: "Listas e mapas", text: "Com tipo, em ordem, e copiados quando você passa pra frente.", href: "/docs/colecoes/" },
   { title: "Erros no tipo", text: "Uma função mostra que pode falhar, e erro esquecido não compila.", href: "/docs/opcionais-e-erros/" },
-  { title: "std/http", text: "Servidor com rotas, parâmetros e JSON, e fetch pra chamar outras APIs.", href: "/docs/std/http/" },
-  { title: "std/json", text: "Lê e monta JSON, com erro dizendo onde está o problema.", href: "/docs/std/json/" },
-  { title: "std/fs", text: "Arquivos e pastas: ler, escrever, listar e criar.", href: "/docs/std/fs/" },
+  { title: "jabu/http", text: "Servidor com rotas, parâmetros e JSON, e fetch pra chamar outras APIs.", href: "/docs/std/http/" },
+  { title: "jabu/json", text: "Lê e monta JSON, com erro dizendo onde está o problema.", href: "/docs/std/json/" },
+  { title: "jabu/fs", text: "Arquivos e pastas: ler, escrever, listar e criar.", href: "/docs/std/fs/" },
   { title: "Módulos e pacotes", text: "Divida em arquivos, importe só o que precisa e instale pacotes.", href: "/docs/modulos-e-pacotes/" },
   { title: "Memória automática", text: "Um coletor de lixo libera o que não é mais usado. Nada de free.", href: "/docs/memoria/" },
 ];
