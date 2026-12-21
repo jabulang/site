@@ -31,7 +31,7 @@ export function Hero({ release }: { release: Release | null }) {
         </p>
         <Install />
         <p className="hero-meta">
-          Open source · Windows e Linux
+          Open source · Windows e Linux · <a href={site.docs}>Documentação</a>
           {release && (
             <>
               {" · "}
@@ -227,6 +227,7 @@ export function Footer({ release }: { release: Release | null }) {
           <nav className="footer-col" aria-label="Linguagem">
             <h3>Linguagem</h3>
             <a href="#instalar">Instalar</a>
+            <a href={site.docs}>Documentação</a>
             <a href={site.examples}>Exemplos</a>
             <a href={site.changelog}>Novidades</a>
             <a href={site.releases}>Versões</a>

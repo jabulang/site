@@ -5,14 +5,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-docs.mjs",
     "start": "vite preview --host 0.0.0.0 --port 8080",
     "check": "tsc -b",
-    "lint": "oxlint"
+    "lint": "oxlint",
+    "docs:sync": "node scripts/sync-docs.mjs"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "marked": "^17.0.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "simple-icons": "^16.41.0"

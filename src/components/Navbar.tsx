@@ -6,6 +6,7 @@ import { CloseIcon, DiscordIcon, GithubIcon, MenuIcon } from "./Icons";
 const links = [
   { href: "#por-que", label: "Por que Jabu" },
   { href: "#exemplo", label: "Exemplo" },
+  { href: "/docs/", label: "Documentação" },
   { href: "#comecar", label: "Começar" },
   { href: "#comunidade", label: "Comunidade" },
 ];

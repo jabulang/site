@@ -1,5 +1,6 @@
 export const site = {
   url: "https://jabu.vinipires.dev",
+  docs: "/docs/",
   github: "https://github.com/jabulang/jabu",
   releases: "https://github.com/jabulang/jabu/releases",
   changelog: "https://github.com/jabulang/jabu/blob/main/CHANGELOG.md",
