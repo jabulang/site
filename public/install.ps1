@@ -9,7 +9,18 @@ $release = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest
 $asset = $release.assets | Where-Object { $_.name -like "*windows-x86_64.zip" } | Select-Object -First 1
 if (-not $asset) { throw "No Windows download was found in the latest Jabu release." }
 
-Write-Host "Installing Jabu $($release.tag_name)..."
+$version = $release.tag_name.TrimStart("v")
+$current = $env:JABU_CURRENT
+if ($current -eq $version) {
+    Write-Host "Jabu $version is already the latest version"
+    return
+}
+
+if ($current) {
+    Write-Host "Updating Jabu $current to $version..."
+} else {
+    Write-Host "Installing Jabu $version..."
+}
 
 $tmp = Join-Path $env:TEMP ("jabu-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $tmp | Out-Null
@@ -18,8 +29,14 @@ try {
     Expand-Archive -Path (Join-Path $tmp "jabu.zip") -DestinationPath $tmp
     $source = Get-ChildItem -Path $tmp -Directory | Select-Object -First 1
 
-    if (Test-Path $bin) { Remove-Item -Recurse -Force $bin }
     New-Item -ItemType Directory -Force -Path $bin | Out-Null
+
+    # A running jabu.exe (jabu update) can't be deleted, but it can be renamed.
+    # It is left as jabu.old-*.exe and removed by the next install.
+    Get-ChildItem -Path $bin -Filter "jabu.old-*.exe" | Remove-Item -Force -ErrorAction SilentlyContinue
+    $exe = Join-Path $bin "jabu.exe"
+    if (Test-Path $exe) { Rename-Item -Path $exe -NewName ("jabu.old-" + [guid]::NewGuid() + ".exe") }
+    Get-ChildItem -Path $bin | Where-Object { $_.Name -notlike "jabu.old-*.exe" } | Remove-Item -Recurse -Force
     Copy-Item -Recurse -Path (Join-Path $source.FullName "*") -Destination $bin
 }
 finally {
@@ -33,8 +50,13 @@ if (($userPath -split ";") -notcontains $bin) {
 }
 if (($env:Path -split ";") -notcontains $bin) { $env:Path += ";$bin" }
 
+if ($current) {
+    Write-Host "Jabu was updated to $version"
+    return
+}
+
 Write-Host ""
-Write-Host "Jabu $($release.tag_name) was installed in $bin"
+Write-Host "Jabu $version was installed in $bin"
 Write-Host ""
 Write-Host "Try it:"
 Write-Host "  jabu run `"$bin\examples\hello.jabu`""

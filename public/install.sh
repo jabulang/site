@@ -19,7 +19,17 @@ tag=$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" | grep '"t
 version="${tag#v}"
 name="jabu-$version-linux-x86_64"
 
-printf 'Installing Jabu %s...\n' "$version"
+current="${JABU_CURRENT:-}"
+if [ "$current" = "$version" ]; then
+    printf 'Jabu %s is already the latest version\n' "$version"
+    exit 0
+fi
+
+if [ -n "$current" ]; then
+    printf 'Updating Jabu %s to %s...\n' "$current" "$version"
+else
+    printf 'Installing Jabu %s...\n' "$version"
+fi
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -27,8 +37,10 @@ curl -fsSL "https://github.com/$repo/releases/download/$tag/$name.tar.gz" -o "$t
 tar -xzf "$tmp/jabu.tar.gz" -C "$tmp"
 
 mkdir -p "$install_dir/bin"
-cp "$tmp/$name/jabu" "$install_dir/bin/jabu"
-chmod +x "$install_dir/bin/jabu"
+# Copy next to the old one and swap, so a jabu that is running (jabu update) is not overwritten.
+cp "$tmp/$name/jabu" "$install_dir/bin/jabu.new"
+chmod +x "$install_dir/bin/jabu.new"
+mv -f "$install_dir/bin/jabu.new" "$install_dir/bin/jabu"
 rm -rf "$install_dir/examples"
 cp -r "$tmp/$name/examples" "$install_dir/examples"
 
@@ -38,6 +50,11 @@ for profile in "$HOME/.bashrc" "$HOME/.zshrc"; do
         printf '\n# Jabu\n%s\n' "$line" >> "$profile"
     fi
 done
+
+if [ -n "$current" ]; then
+    printf 'Jabu was updated to %s\n' "$version"
+    exit 0
+fi
 
 printf '\nJabu %s was installed in %s\n' "$version" "$install_dir/bin"
 
