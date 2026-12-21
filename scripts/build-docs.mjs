@@ -380,7 +380,46 @@ async function cssFromHome() {
 }
 
 const head = await cssFromHome();
-const files = order(await listMarkdown(SOURCE));
+// If content/docs did not come with the upload, the docs come straight from the Jabu repository.
+async function downloadDocs() {
+  // Starts at docs/README.md and follows its links to the other pages, so no API is needed.
+  const base = "https://raw.githubusercontent.com/jabulang/jabu/main/docs/";
+  const queue = ["README.md"];
+  const seen = new Set(queue);
+  while (queue.length > 0) {
+    const file = queue.shift();
+    const response = await fetch(base + file, { signal: AbortSignal.timeout(15000) });
+    if (!response.ok) throw new Error(`could not download docs/${file} (${response.status})`);
+    const text = await response.text();
+    const target = join(SOURCE, ...file.split("/"));
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, text);
+    for (const [, link] of text.matchAll(/\]\(([^)#:]+\.md)(?:#[^)]*)?\)/g)) {
+      const next = posix.normalize(posix.join(posix.dirname(file), link));
+      if (!next.startsWith("..") && !seen.has(next)) {
+        seen.add(next);
+        queue.push(next);
+      }
+    }
+  }
+  return seen.size;
+}
+
+let found = await listMarkdown(SOURCE).catch(() => []);
+if (found.length === 0) {
+  console.log("docs: content/docs is empty, downloading the docs from github.com/jabulang/jabu");
+  const count = await downloadDocs().catch((error) => {
+    console.error(`docs: ${error.message}`);
+    return 0;
+  });
+  found = count > 0 ? await listMarkdown(SOURCE) : [];
+}
+if (found.length === 0) {
+  console.error("docs: there are no docs. Run `npm run docs:sync` and commit content/docs.");
+  process.exit(1);
+}
+const files = order(found);
+await mkdir(join(OUT, "docs"), { recursive: true });
 const pages = [];
 for (const file of files) {
   const source = await readFile(join(SOURCE, ...file.split("/")), "utf8");
