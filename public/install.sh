@@ -9,7 +9,11 @@ fail() {
     exit 1
 }
 
-[ "$(uname -s)" = "Linux" ] || fail "this installer is for Linux. On Windows, run: irm https://jabu.vinipires.dev/install.ps1 | iex"
+case "$(uname -s)" in
+    Linux) os="linux" ;;
+    Darwin) os="macos" ;;
+    *) fail "this installer is for Linux and macOS. On Windows, run: irm https://jabu.vinipires.dev/install.ps1 | iex" ;;
+esac
 case "$(uname -m)" in
     x86_64 | amd64) arch="x86_64" ;;
     aarch64 | arm64) arch="arm64" ;;
@@ -27,7 +31,7 @@ command -v tar >/dev/null 2>&1 || fail "tar is needed to install Jabu"
 tag=$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" | grep '"tag_name"' | head -n 1 | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/')
 [ -n "$tag" ] || fail "could not find the latest Jabu version"
 version="${tag#v}"
-name="jabu-$version-linux-$arch"
+name="jabu-$version-$os-$arch"
 
 current="${JABU_CURRENT:-}"
 if [ "$current" = "$version" ]; then
@@ -44,7 +48,7 @@ fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 curl -fsSL "https://github.com/$repo/releases/download/$tag/$name.tar.gz" -o "$tmp/jabu.tar.gz" ||
-    fail "Jabu $version has no download for $arch. Try again when the next version comes out"
+    fail "Jabu $version has no download for $os $arch. Try again when the next version comes out"
 tar -xzf "$tmp/jabu.tar.gz" -C "$tmp"
 
 mkdir -p "$install_dir/bin"
@@ -56,8 +60,9 @@ rm -rf "$install_dir/examples"
 cp -r "$tmp/$name/examples" "$install_dir/examples"
 
 line="export PATH=\"$install_dir/bin:\$PATH\""
-# Termux starts without a .bashrc
+# Termux starts without a .bashrc, and a new Mac (zsh) without a .zshrc
 [ -n "$termux" ] && [ ! -f "$HOME/.bashrc" ] && touch "$HOME/.bashrc"
+[ "$os" = "macos" ] && [ ! -f "$HOME/.zshrc" ] && touch "$HOME/.zshrc"
 for profile in "$HOME/.bashrc" "$HOME/.zshrc"; do
     if [ -f "$profile" ] && ! grep -qF "$install_dir/bin" "$profile"; then
         printf '\n# Jabu\n%s\n' "$line" >> "$profile"
@@ -74,6 +79,8 @@ printf '\nJabu %s was installed in %s\n' "$version" "$install_dir/bin"
 if ! command -v cc >/dev/null 2>&1 && ! command -v gcc >/dev/null 2>&1 && ! command -v clang >/dev/null 2>&1; then
     if [ -n "$termux" ]; then
         printf '\nJabu needs a C compiler. Install one with:\n  pkg install clang\n'
+    elif [ "$os" = "macos" ]; then
+        printf '\nJabu needs a C compiler. Install one with:\n  xcode-select --install\n'
     else
         printf '\nJabu needs a C compiler. Install one with:\n  sudo apt install build-essential\n'
     fi
