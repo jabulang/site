@@ -4,10 +4,9 @@ import type { Release } from "../useLatestRelease";
 import { CloseIcon, DiscordIcon, GithubIcon, MenuIcon } from "./Icons";
 
 const links = [
-  { href: "#por-que", label: "Por que Jabu" },
-  { href: "#exemplo", label: "Exemplo" },
   { href: "/docs/", label: "Documentação" },
-  { href: "#comecar", label: "Começar" },
+  { href: "#exemplos", label: "Exemplos" },
+  { href: "#recursos", label: "O que tem" },
   { href: "#comunidade", label: "Comunidade" },
 ];
 
@@ -28,7 +27,7 @@ export function Navbar({ release }: { release: Release | null }) {
       <a className="skip" href="#conteudo">Pular para o conteúdo</a>
       <div className="navbar-bar">
         <div className="navbar-left">
-          <a href="#topo" className="navbar-logo" aria-label="Jabu, ir para o início">
+          <a href="/" className="navbar-logo" aria-label="Jabu, ir para o início">
             <img src="/logo.svg" alt="Jabu" width="76" height="35" />
           </a>
           {release && (

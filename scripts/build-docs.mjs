@@ -180,6 +180,60 @@ function sidebar(pages, current) {
   return `<a class="docs-home${current.url === "/docs/" ? " is-current" : ""}" href="/docs/">Visão geral</a>${groups}`;
 }
 
+function header({ badge, menu }) {
+  return `    <header class="navbar">
+      <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+      <div class="navbar-bar">
+        <div class="navbar-left">
+          <a href="/" class="navbar-logo" aria-label="Jabu, ir para o início"><img src="/logo.svg" alt="Jabu" width="76" height="35" /></a>
+          ${badge ? `<span class="docs-badge">${badge}</span>` : ""}
+        </div>
+        <nav class="navbar-links" aria-label="Principal">
+          <a href="/docs/"${badge === "docs" ? ' aria-current="page"' : ""}>Documentação</a>
+          <a href="/#exemplos">Exemplos</a>
+          <a href="https://discord.gg/EQHv5rhUmX" rel="noopener">Discord</a>
+          <a href="https://github.com/jabulang/jabu" rel="noopener">GitHub</a>
+        </nav>
+        <div class="navbar-actions">
+          <a class="button button-primary navbar-cta" href="/#instalar">Instalar</a>
+          ${menu ? '<button class="docs-menu-button" type="button" aria-expanded="false" aria-controls="docs-nav">Menu</button>' : ""}
+        </div>
+      </div>
+    </header>`;
+}
+
+// The page for an address that does not exist. The server sends it with status 404.
+function missingPage(head) {
+  return `<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Página não encontrada · Jabu</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#120A1C" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+${head}
+  </head>
+  <body>
+${header({ badge: "", menu: false })}
+    <main class="missing" id="conteudo">
+      <div>
+        <p class="missing-code">404</p>
+        <h1>Essa página não existe</h1>
+        <p>O endereço pode ter mudado, ou tem alguma letra errada. Tenta por aqui:</p>
+        <div class="missing-links">
+          <a class="button button-primary" href="/">Página inicial</a>
+          <a class="button button-ghost" href="/docs/">Documentação</a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
+`;
+}
+
 function page({ head, current, pages, body, prev, next }) {
   const description = escape(current.description);
   const title = current.url === "/docs/" ? "Documentação da Jabu" : `${current.title} · Documentação da Jabu`;
@@ -207,25 +261,7 @@ function page({ head, current, pages, body, prev, next }) {
 ${head}
   </head>
   <body class="docs-body">
-    <header class="navbar">
-      <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-      <div class="navbar-bar">
-        <div class="navbar-left">
-          <a href="/" class="navbar-logo" aria-label="Jabu, ir para o início"><img src="/logo.svg" alt="Jabu" width="76" height="35" /></a>
-          <span class="docs-badge">docs</span>
-        </div>
-        <nav class="navbar-links" aria-label="Principal">
-          <a href="/">Início</a>
-          <a href="/docs/" aria-current="${current.url.startsWith("/docs/") ? "page" : "false"}">Documentação</a>
-          <a href="https://github.com/jabulang/jabu/tree/main/examples" rel="noopener">Exemplos</a>
-          <a href="https://discord.gg/EQHv5rhUmX" rel="noopener">Discord</a>
-        </nav>
-        <div class="navbar-actions">
-          <a class="button button-primary navbar-cta" href="/#instalar">Instalar</a>
-          <button class="docs-menu-button" type="button" aria-expanded="false" aria-controls="docs-nav">Menu</button>
-        </div>
-      </div>
-    </header>
+${header({ badge: "docs", menu: true })}
 
     <div class="docs">
       <aside class="docs-side" id="docs-nav">
@@ -363,11 +399,10 @@ for (const current of pages) {
   const next = current.file === "README.md" ? reading[0] : reading[at + 1] ?? null;
   const target = join(OUT, ...current.url.split("/").filter(Boolean), "index.html");
   await mkdir(dirname(target), { recursive: true });
-  const html = page({ head, current, pages, body: current.html, prev, next });
-  await writeFile(target, html);
-  // "/docs/texto" without the last slash also opens the page (vite preview looks for docs/texto.html)
-  await writeFile(join(OUT, ...current.url.split("/").filter(Boolean)) + ".html", html);
+  await writeFile(target, page({ head, current, pages, body: current.html, prev, next }));
 }
+
+await writeFile(join(OUT, "404.html"), missingPage(head));
 
 await writeFile(
   join(OUT, "docs", "search.json"),

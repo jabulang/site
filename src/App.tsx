@@ -1,5 +1,5 @@
 import { Navbar } from "./components/Navbar";
-import { Community, Example, Features, Footer, Hero, Steps } from "./components/Sections";
+import { Community, Footer, Hero, Library, Start, Tour } from "./components/Sections";
 import { type Release, useLatestRelease } from "./useLatestRelease";
 
 export default function App({ initialRelease = null }: { initialRelease?: Release | null }) {
@@ -9,9 +9,9 @@ export default function App({ initialRelease = null }: { initialRelease?: Releas
       <Navbar release={release} />
       <main id="conteudo">
         <Hero release={release} />
-        <Example />
-        <Features />
-        <Steps />
+        <Tour />
+        <Library />
+        <Start />
         <Community />
       </main>
       <Footer release={release} />

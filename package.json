@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/build-docs.mjs",
-    "start": "vite preview --host 0.0.0.0 --port 8080",
+    "start": "node server/index.mjs",
     "check": "tsc -b",
     "lint": "oxlint",
     "docs:sync": "node scripts/sync-docs.mjs"
