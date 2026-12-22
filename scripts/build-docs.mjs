@@ -16,7 +16,7 @@ const GROUPS = [
   { name: "Biblioteca padrão", test: (file) => file.startsWith("std/") },
   { name: "Guias", test: (file) => file.startsWith("guias/") },
 ];
-const STD_ORDER = ["fs", "time", "env", "json", "http", "ws", "term"];
+const STD_ORDER = ["fs", "time", "env", "json", "http", "ws", "term", "crypto"];
 const GUIDE_ORDER = ["api", "deploy", "pacotes", "editores", "desempenho"];
 
 // "02-valores.md" -> "/docs/valores/", "std/fs.md" -> "/docs/std/fs/", "README.md" -> "/docs/"
