@@ -7,6 +7,7 @@ import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, sep } from "node:path";
 import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
+import { buildMarketplace } from "../scripts/marketplace.mjs";
 
 const PORT = Number(process.env.PORT) || 8080;
 const ROOT = fileURLToPath(new URL("../dist/", import.meta.url));
@@ -68,6 +69,23 @@ function send(request, response, status, entry, extra = {}) {
   response.end(request.method === "HEAD" ? undefined : body);
 }
 
+// The package pages are made again every 30 minutes, so a package accepted in
+// github.com/jabulang/packages shows up here without a new deploy.
+const REFRESH = 30 * 60 * 1000;
+async function refreshPackages() {
+  try {
+    const names = await buildMarketplace(ROOT);
+    for (const key of cache.keys()) {
+      if (/^\/(marketplace|package)\/|^\/(sitemap-packages\.xml|packages\.json)$/.test(key)) cache.delete(key);
+    }
+    console.log(`pacotes: ${names.length} (${names.join(", ")})`);
+  } catch (error) {
+    console.error(`pacotes: não deu pra ler o registro, fica a versão anterior (${error.message})`);
+  }
+}
+refreshPackages();
+setInterval(refreshPackages, REFRESH).unref();
+
 const server = createServer(async (request, response) => {
   if (request.method !== "GET" && request.method !== "HEAD") {
     response.writeHead(405, { Allow: "GET, HEAD" }).end();
@@ -86,6 +104,12 @@ const server = createServer(async (request, response) => {
   const entry = await load(path.endsWith("/") ? `${path}index.html` : path);
   if (entry) {
     send(request, response, 200, entry);
+    return;
+  }
+
+  // "/packages", "/pacotes" e "/package/" levam pra lista
+  if (/^\/(packages|pacotes|package)\/?$/.test(path)) {
+    response.writeHead(301, { Location: "/marketplace/" }).end();
     return;
   }
 

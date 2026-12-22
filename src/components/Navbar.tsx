@@ -5,6 +5,7 @@ import { CloseIcon, DiscordIcon, GithubIcon, MenuIcon } from "./Icons";
 
 const links = [
   { href: "/docs/", label: "Documentação" },
+  { href: "/marketplace/", label: "Pacotes" },
   { href: "#exemplos", label: "Exemplos" },
   { href: "#recursos", label: "O que tem" },
   { href: "#comunidade", label: "Comunidade" },

@@ -4,11 +4,11 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join, posix, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Marked } from "marked";
+import { SITE, cssFromHome, describe, escape, header, headTags, highlight, looksLikeJabu, plainText } from "./layout.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SOURCE = join(ROOT, "content", "docs");
 const OUT = join(ROOT, "dist");
-const SITE = "https://jabu.vinipires.dev";
 const EDIT = "https://github.com/jabulang/jabu/edit/main/docs/";
 
 const GROUPS = [
@@ -28,52 +28,6 @@ function urlOf(file) {
   if (parts[0] === "std") parts[0] = "jabu";
   return `/docs/${parts.join("/")}/`;
 }
-
-const escape = (text) =>
-  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-// Jabu highlighting, with the same colors as the code on the home page and the VS Code extension.
-const KEYWORDS = new Set(["fn", "let", "var", "if", "else", "for", "in", "to", "while", "break", "continue",
-  "return", "struct", "import", "as", "pub", "extern", "catch", "and", "or", "error"]);
-const CONSTANTS = new Set(["true", "false", "none"]);
-const TYPES = new Set(["int", "bool", "str"]);
-
-function highlight(code) {
-  let out = "";
-  let i = 0;
-  const take = (kind, text) => {
-    out += kind ? `<span class="tk-${kind}">${escape(text)}</span>` : escape(text);
-  };
-  while (i < code.length) {
-    const rest = code.slice(i);
-    let match;
-    if ((match = rest.match(/^\/\/[^\n]*/))) {
-      take("comment", match[0]);
-    } else if (rest[0] === '"') {
-      let j = 1;
-      while (j < rest.length && rest[j] !== '"' && rest[j] !== "\n") j += rest[j] === "\\" ? 2 : 1;
-      take("str", rest.slice(0, j + 1));
-      match = [rest.slice(0, j + 1)];
-    } else if ((match = rest.match(/^\d+/))) {
-      take("num", match[0]);
-    } else if ((match = rest.match(/^[A-Za-z_][A-Za-z0-9_]*/))) {
-      const word = match[0];
-      const after = rest.slice(word.length);
-      if (KEYWORDS.has(word)) take("key", word);
-      else if (CONSTANTS.has(word)) take("num", word);
-      else if (TYPES.has(word) || /^[A-Z]/.test(word)) take("type", word);
-      else if (after.startsWith("(")) take("fn", word);
-      else take(null, word);
-    } else {
-      match = [rest[0]];
-      take(null, rest[0]);
-    }
-    i += match[0].length;
-  }
-  return out;
-}
-
-const looksLikeJabu = (code) => /^\s*(fn |import |pub |struct |let |var )/m.test(code);
 
 function slug(text) {
   return text
@@ -155,21 +109,6 @@ function makeMarked(file) {
   return marked;
 }
 
-function plainText(html, keepCode = false) {
-  return html
-    .replace(/<div class="docs-code-bar">[\s\S]*?<\/div>/g, " ")
-    .replace(/<a class="docs-anchor"[^>]*>#<\/a>/g, "")
-    .replace(/<pre[\s\S]*?<\/pre>/g, (code) => (keepCode ? code : " "))
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&#39;/g, "'")
-    .replace(/&amp;/g, "&")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
 function sidebar(pages, current) {
   const groups = GROUPS.map((group) => {
     const links = pages
@@ -182,40 +121,12 @@ function sidebar(pages, current) {
   return `<a class="docs-home${current.url === "/docs/" ? " is-current" : ""}" href="/docs/">Visão geral</a>${groups}`;
 }
 
-function header({ badge, menu }) {
-  return `    <header class="navbar">
-      <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-      <div class="navbar-bar">
-        <div class="navbar-left">
-          <a href="/" class="navbar-logo" aria-label="Jabu, ir para o início"><img src="/logo.svg" alt="Jabu" width="76" height="35" /></a>
-          ${badge ? `<span class="docs-badge">${badge}</span>` : ""}
-        </div>
-        <nav class="navbar-links" aria-label="Principal">
-          <a href="/docs/"${badge === "docs" ? ' aria-current="page"' : ""}>Documentação</a>
-          <a href="/#exemplos">Exemplos</a>
-          <a href="https://discord.gg/EQHv5rhUmX" rel="noopener">Discord</a>
-          <a href="https://github.com/jabulang/jabu" rel="noopener">GitHub</a>
-        </nav>
-        <div class="navbar-actions">
-          <a class="button button-primary navbar-cta" href="/#instalar">Instalar</a>
-          ${menu ? '<button class="docs-menu-button" type="button" aria-expanded="false" aria-controls="docs-nav">Menu</button>' : ""}
-        </div>
-      </div>
-    </header>`;
-}
-
 // The page for an address that does not exist. The server sends it with status 404.
 function missingPage(head) {
   return `<!doctype html>
 <html lang="pt-BR">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Página não encontrada · Jabu</title>
-    <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#120A1C" />
-    <meta name="color-scheme" content="dark" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+${headTags({ title: "Página não encontrada · Jabu", description: "Essa página não existe.", url: "/404", noindex: true })}
 ${head}
   </head>
   <body>
@@ -237,29 +148,11 @@ ${header({ badge: "", menu: false })}
 }
 
 function page({ head, current, pages, body, prev, next }) {
-  const description = escape(current.description);
   const title = current.url === "/docs/" ? "Documentação da Jabu" : `${current.title} · Documentação da Jabu`;
   return `<!doctype html>
 <html lang="pt-BR">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${escape(title)}</title>
-    <meta name="description" content="${description}" />
-    <link rel="canonical" href="${SITE}${current.url}" />
-    <meta name="theme-color" content="#120A1C" />
-    <meta name="color-scheme" content="dark" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta property="og:type" content="article" />
-    <meta property="og:site_name" content="Jabu" />
-    <meta property="og:locale" content="pt_BR" />
-    <meta property="og:url" content="${SITE}${current.url}" />
-    <meta property="og:title" content="${escape(title)}" />
-    <meta property="og:description" content="${description}" />
-    <meta property="og:image" content="${SITE}/og.png" />
-    <meta name="twitter:card" content="summary_large_image" />
+${headTags({ title, description: current.description, url: current.url })}
 ${head}
   </head>
   <body class="docs-body">
@@ -373,15 +266,7 @@ const CLIENT = `
 })();
 `;
 
-// The <link> and <script> tags Vite wrote for the home page: the docs only need its CSS.
-async function cssFromHome() {
-  const home = await readFile(join(OUT, "index.html"), "utf8");
-  const links = home.match(/<link[^>]+rel="stylesheet"[^>]*>/g) ?? [];
-  if (links.length === 0) throw new Error("could not find the CSS in dist/index.html (run vite build first)");
-  return links.map((link) => `    ${link}`).join("\n");
-}
-
-const head = await cssFromHome();
+const head = await cssFromHome(OUT);
 // If content/docs did not come with the upload, the docs come straight from the Jabu repository.
 async function downloadDocs() {
   // Starts at docs/README.md and follows its links to the other pages, so no API is needed.
@@ -428,7 +313,9 @@ for (const file of files) {
   const html = makeMarked(file).parse(source);
   const title = (source.match(/^#\s+(.+)$/m)?.[1] ?? file).trim();
   const short = title.split(/:\s/)[0].replace(/^std\//, "std/");
-  const firstParagraph = plainText(html.replace(/<h1>[\s\S]*?<\/h1>/, "")).slice(0, 160);
+  // a page can choose its own: <!-- description: ... --> anywhere in the .md
+  const chosen = source.match(/<!--\s*description:\s*([\s\S]*?)\s*-->/)?.[1];
+  const firstParagraph = chosen ? chosen.replace(/\s+/g, " ").trim() : describe(html);
   const group = GROUPS.find((g) => g.test(file))?.name ?? "Documentação";
   pages.push({ file, url: urlOf(file), title, short, html, description: firstParagraph, group });
 }
@@ -451,8 +338,19 @@ await writeFile(
 );
 
 const urls = ["/", ...pages.map((p) => p.url)];
+// sitemap.xml lists two sitemaps: the docs (made here) and the packages (made by marketplace.mjs,
+// and again by the server every 30 minutes)
 await writeFile(
   join(OUT, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap><loc>${SITE}/sitemap-docs.xml</loc></sitemap>
+  <sitemap><loc>${SITE}/sitemap-packages.xml</loc></sitemap>
+</sitemapindex>
+`,
+);
+await writeFile(
+  join(OUT, "sitemap-docs.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${SITE}${u}</loc><changefreq>weekly</changefreq><priority>${u === "/" ? "1.0" : "0.8"}</priority></url>`).join("\n")}

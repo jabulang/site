@@ -20,11 +20,11 @@ export const installers = {
     note: "Cole no PowerShell. O compilador de C já vem junto.",
   },
   linux: {
-    label: "Linux",
+    label: "Linux e Mac",
     prompt: "$",
     tool: "curl",
     rest: " -fsSL https://jabu.vinipires.dev/install.sh | sh",
-    note: "Cole no terminal. Também funciona no Termux. Precisa de um compilador C: sudo apt install build-essential, ou pkg install clang no Termux.",
+    note: "Cole no terminal. Também funciona no Termux. Precisa de um compilador C: sudo apt install build-essential, xcode-select --install no Mac, ou pkg install clang no Termux.",
   },
 } as const;
 

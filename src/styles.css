@@ -1214,3 +1214,497 @@ pre {
     display: none;
   }
 }
+
+/* Pacotes: /marketplace/ e /package/<nome>/
+   Fundo neutro e cinza; o roxo fica só nos botões e nos links. */
+.pkg-body {
+  --pkg-card: #17121e;
+  --pkg-card-2: #1d1726;
+  --pkg-linha: rgba(255, 255, 255, 0.09);
+}
+
+.pkg-main {
+  width: min(1120px, 100% - 40px);
+  margin: 0 auto;
+  padding: 112px 0 80px;
+}
+
+.pkg-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.pkg-hero h1 {
+  margin: 0 0 6px;
+  font-size: clamp(34px, 5vw, 46px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.pkg-hero p {
+  margin: 0;
+  color: var(--texto-2);
+  font-size: 17px;
+}
+
+.pkg-hero .button {
+  flex-shrink: 0;
+}
+
+.pkg-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.pkg-search {
+  flex: 1;
+}
+
+.pkg-search input {
+  width: 100%;
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--pkg-linha);
+  border-radius: 12px;
+  background: var(--pkg-card);
+  color: var(--polpa);
+  font: 15px var(--sans);
+}
+
+.pkg-search input::placeholder {
+  color: var(--tronco);
+}
+
+.pkg-search input:focus-visible {
+  outline: 2px solid var(--brilho);
+  outline-offset: 1px;
+}
+
+.pkg-count {
+  color: var(--tronco);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.pkg-empty a,
+.pkg-use a,
+.pkg-side a,
+.pkg-back a,
+.pkg-authors a {
+  color: var(--brilho);
+}
+
+.pkg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pkg-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 210px;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--pkg-linha);
+  border-radius: 16px;
+  background: var(--pkg-card);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.pkg-card:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: var(--pkg-card-2);
+}
+
+.pkg-card[hidden] {
+  display: none;
+}
+
+.pkg-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.pkg-card h2 {
+  margin: 0;
+  font: 600 18px var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.pkg-card h2 a {
+  color: var(--polpa);
+  text-decoration: none;
+}
+
+/* o card inteiro é clicável */
+.pkg-card h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+}
+
+.pkg-card p {
+  flex: 1;
+  margin: 0 0 14px;
+  color: var(--texto-2);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.pkg-card-install {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--pkg-linha);
+  border-radius: 10px;
+  background: var(--noite-2);
+}
+
+.pkg-card-install code {
+  flex: 1;
+  overflow: hidden;
+  color: var(--polpa);
+  font: 13px var(--mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pkg-card-install button {
+  padding: 5px 10px;
+  border: 1px solid var(--pkg-linha);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--texto-2);
+  font: 600 12px var(--sans);
+  cursor: pointer;
+}
+
+.pkg-card-install button:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+  color: var(--polpa);
+}
+
+.pkg-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--tronco);
+  font-size: 13px;
+}
+
+.pkg-card-foot a {
+  position: relative;
+  z-index: 1;
+}
+
+.pkg-card-new {
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-style: dashed;
+  background: transparent;
+  color: var(--texto-2);
+  text-align: center;
+  text-decoration: none;
+}
+
+.pkg-card-new strong {
+  color: var(--polpa);
+  font-size: 16px;
+}
+
+.pkg-card-new span {
+  max-width: 230px;
+  font-size: 14px;
+}
+
+.pkg-version {
+  flex-shrink: 0;
+  color: var(--folha);
+  font: 600 12px var(--mono);
+}
+
+.pkg-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pkg-tag {
+  padding: 2px 8px;
+  border: 1px solid var(--pkg-linha);
+  border-radius: 999px;
+  color: var(--texto-2);
+  font-size: 12px;
+}
+
+.pkg-empty {
+  padding: 32px 0;
+  color: var(--texto-2);
+  text-align: center;
+}
+
+.pkg-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--pkg-linha);
+}
+
+.pkg-steps div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  align-items: center;
+}
+
+.pkg-steps span {
+  grid-row: span 2;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid var(--pkg-linha);
+  border-radius: 50%;
+  color: var(--texto-2);
+  font: 600 13px var(--mono);
+}
+
+.pkg-steps p {
+  margin: 0;
+  color: var(--texto-2);
+  font-size: 14px;
+}
+
+.pkg-steps code {
+  color: var(--polpa);
+  font: 13px var(--mono);
+}
+
+/* a página de um pacote */
+.pkg-back {
+  margin-bottom: 20px;
+  font-size: 15px;
+}
+
+.pkg-back a {
+  text-decoration: none;
+}
+
+.pkg-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 40px;
+  align-items: start;
+}
+
+.pkg-title h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 0 0 8px;
+  font: 700 clamp(30px, 5vw, 40px) var(--mono);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.pkg-title h1 .pkg-version {
+  font-size: 15px;
+}
+
+.pkg-title p {
+  margin: 0 0 12px;
+  color: var(--texto-2);
+  font-size: 18px;
+}
+
+.pkg-install {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 8px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--pkg-linha);
+  border-radius: 12px;
+  background: var(--noite-2);
+}
+
+.pkg-install code {
+  flex: 1;
+  overflow-x: auto;
+  color: var(--polpa);
+  font: 15px var(--mono);
+  white-space: nowrap;
+}
+
+.pkg-install code::before {
+  content: "$ ";
+  color: var(--tronco);
+}
+
+.pkg-copy {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--roxo);
+  color: #fff;
+  font: 600 14px var(--sans);
+  cursor: pointer;
+}
+
+.pkg-copy:hover {
+  background: #8d52f0;
+}
+
+.pkg-use {
+  margin: 0 0 28px;
+  color: var(--tronco);
+  font-size: 15px;
+}
+
+.pkg-use code,
+.pkg-versions code {
+  font-family: var(--mono);
+  color: var(--polpa);
+}
+
+.pkg-readme {
+  padding-top: 24px;
+  border-top: 1px solid var(--pkg-linha);
+}
+
+.pkg-readme img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+
+.pkg-readme div[align="center"],
+.pkg-readme p[align="center"] {
+  text-align: center;
+}
+
+.pkg-readme [align="center"] img {
+  display: inline-block;
+}
+
+.pkg-side {
+  position: sticky;
+  top: 100px;
+  padding: 20px;
+  border: 1px solid var(--pkg-linha);
+  border-radius: 16px;
+  background: var(--pkg-card);
+  font-size: 15px;
+}
+
+.pkg-side dl {
+  margin: 0;
+}
+
+.pkg-side dt {
+  margin-top: 14px;
+  color: var(--tronco);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.pkg-side dt:first-child {
+  margin-top: 0;
+}
+
+.pkg-side dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.pkg-side h2 {
+  margin: 20px 0 6px;
+  color: var(--tronco);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.pkg-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pkg-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.pkg-list span {
+  color: var(--tronco);
+  font-size: 12px;
+}
+
+.pkg-report {
+  margin: 16px 0 0;
+  font-size: 13px;
+}
+
+@media (max-width: 960px) {
+  .pkg-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pkg-page {
+    grid-template-columns: 1fr;
+  }
+
+  .pkg-side {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .pkg-main {
+    width: calc(100% - 28px);
+    padding-top: 96px;
+  }
+
+  .pkg-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pkg-grid,
+  .pkg-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .pkg-card {
+    min-height: 0;
+  }
+
+  .pkg-install {
+    flex-wrap: wrap;
+  }
+}
