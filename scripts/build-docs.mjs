@@ -17,7 +17,7 @@ const GROUPS = [
   { name: "Guias", test: (file) => file.startsWith("guias/") },
 ];
 const STD_ORDER = ["fs", "time", "env", "json", "http", "ws", "term"];
-const GUIDE_ORDER = ["api", "deploy", "pacotes", "desempenho"];
+const GUIDE_ORDER = ["api", "deploy", "pacotes", "editores", "desempenho"];
 
 // "02-valores.md" -> "/docs/valores/", "std/fs.md" -> "/docs/std/fs/", "README.md" -> "/docs/"
 function urlOf(file) {
