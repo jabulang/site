@@ -62,11 +62,50 @@ function order(files) {
   });
 }
 
+/* ```barras: a chart instead of a table. First line: the titles of the columns;
+   then "name | 66 ms | 1,7 MB". The longest bar of each column fills the space,
+   and the row whose name starts with "Jabu" stands out. */
+function bars(text) {
+  const lines = text.trim().split("\n").map((line) => line.split("|").map((cell) => cell.trim()));
+  const [titles, ...rows] = lines;
+  const number = (cell) => Number.parseFloat(String(cell ?? "").replace(",", ".")) || 0;
+  const max = titles.map((_, c) => Math.max(...rows.map((row) => number(row[c + 1])), 0));
+  const cells = rows
+    .map((row) => {
+      const mine = /^jabu\b/i.test(row[0]) ? " docs-bars-mine" : "";
+      const columns = titles
+        .map((_, c) => {
+          const value = number(row[c + 1]);
+          const width = max[c] > 0 ? Math.max(1.5, (value / max[c]) * 100) : 0;
+          return `<span class="docs-bars-cell"><span class="docs-bars-bar" style="width:${width.toFixed(1)}%"></span>` +
+            `<span class="docs-bars-value">${escape(row[c + 1] ?? "")}</span></span>`;
+        })
+        .join("");
+      return `<div class="docs-bars-row${mine}"><span class="docs-bars-name">${escape(row[0])}</span>${columns}</div>`;
+    })
+    .join("\n");
+  const head = titles.map((title) => `<span>${escape(title)}</span>`).join("");
+  return `<div class="docs-bars" style="--columns:${titles.length}"><div class="docs-bars-head"><span></span>${head}</div>\n${cells}</div>\n`;
+}
+
+/* ```destaques: "2x | mais rápida que o Node", one card per line. */
+function highlights(text) {
+  const cards = text
+    .trim()
+    .split("\n")
+    .map((line) => line.split("|").map((cell) => cell.trim()))
+    .map(([big, small]) => `<div class="docs-stat"><strong>${escape(big)}</strong><span>${escape(small ?? "")}</span></div>`)
+    .join("");
+  return `<div class="docs-stats">${cards}</div>\n`;
+}
+
 function makeMarked(file) {
   const marked = new Marked({ gfm: true });
   marked.use({
     renderer: {
       code({ text, lang }) {
+        if (lang === "barras") return bars(text);
+        if (lang === "destaques") return highlights(text);
         const jabu = lang === "jabu" || (!lang && looksLikeJabu(text));
         const body = jabu ? highlight(text) : escape(text);
         const label = jabu ? "jabu" : lang || "terminal";

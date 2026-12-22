@@ -88,6 +88,7 @@ export async function loadPackages() {
       license: String(manifest.license ?? ""),
       repository: String(manifest.repository ?? ""),
       keywords: Array.isArray(manifest.keywords) ? manifest.keywords.map(String).slice(0, 12) : [],
+      iconField: typeof manifest.icon === "string" ? manifest.icon : "",
       versions,
       latest: versions[0],
       readme: "",
@@ -113,7 +114,26 @@ export async function loadPackages() {
       pkg.project = await download(base + "jabu.json").then((r) => r.json()).catch(() => null);
     }),
   );
+  for (const pkg of packages) pkg.icon = iconOf(pkg);
   return packages.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/* The package's picture: "icon" in the registry's manifest (an https address), or in its
+   jabu.json (an https address, or a file of the repository like "icon.png"). None if it has none. */
+const ICON_FILE = /\.(png|jpe?g|gif|webp|svg)$/i;
+
+function iconOf(pkg) {
+  const given = pkg.iconField || (typeof pkg.project?.icon === "string" ? pkg.project.icon : "");
+  if (!given) return "";
+  if (/^https:\/\//.test(given)) return given;
+  const file = given.replace(/^\.\//, "");
+  if (!pkg.raw || file.includes("..") || file.startsWith("/") || /^[a-z]+:/i.test(file) || !ICON_FILE.test(file)) return "";
+  return pkg.raw + file.split("/").map(encodeURIComponent).join("/");
+}
+
+function iconImg(pkg, size, className) {
+  if (!pkg.icon) return "";
+  return `<img class="${className}" src="${escape(pkg.icon)}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
 }
 
 /* The HTML a README may have: layout and images, never scripts, styles or events.
@@ -265,7 +285,7 @@ function listPage(head, packages) {
       const keywords = pkg.keywords.slice(0, 3).map((k) => `<span class="pkg-tag">${escape(k)}</span>`).join("");
       return `        <article class="pkg-card" data-search="${search}">
           <div class="pkg-card-head">
-            <h2><a href="/package/${pkg.name}/">${escape(pkg.name)}</a></h2>
+            <h2>${iconImg(pkg, 32, "pkg-icon")}<a href="/package/${pkg.name}/">${escape(pkg.name)}</a></h2>
             <span class="pkg-version">v${escape(pkg.latest.version)}</span>
           </div>
           <p>${escape(pkg.description)}</p>
@@ -345,6 +365,12 @@ function packagePage(head, pkg) {
     .join("");
   const keywords = pkg.keywords.map((k) => `<span class="pkg-tag">${escape(k)}</span>`).join("");
   const repo = /^https:\/\//.test(pkg.repository) ? escape(pkg.repository) : "";
+  const templateNames = pkg.project?.templates && typeof pkg.project.templates === "object" ? Object.keys(pkg.project.templates) : [];
+  const templates = templateNames
+    .filter((t) => /^[a-zA-Z0-9_-]{1,40}$/.test(t))
+    .slice(0, 12)
+    .map((t) => `<li><code>jabu init ${escape(pkg.name)}:${escape(t)}</code></li>`)
+    .join("");
   const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "SoftwareSourceCode",
@@ -357,6 +383,7 @@ function packagePage(head, pkg) {
     author: pkg.authors.map((a) => ({ "@type": "Person", name: String(a?.name ?? a?.github ?? "") })),
     keywords: pkg.keywords.join(", ") || undefined,
     url: `${SITE}/package/${pkg.name}/`,
+    image: pkg.icon || undefined,
   }).replace(/</g, "\\u003c");
 
   return `<!doctype html>
@@ -372,7 +399,8 @@ ${header({ badge: "pacotes", menu: false })}
       <nav class="pkg-back"><a href="/marketplace/">← Todos os pacotes</a></nav>
       <div class="pkg-page">
         <div class="pkg-content">
-          <header class="pkg-title">
+          <header class="pkg-title${pkg.icon ? " pkg-title-icon" : ""}">
+            ${iconImg(pkg, 72, "pkg-icon-big")}
             <h1>${escape(pkg.name)} <span class="pkg-version">${escape(pkg.latest.version)}</span></h1>
             <p>${escape(pkg.description)}</p>
             ${keywords ? `<div class="pkg-tags">${keywords}</div>` : ""}
@@ -390,6 +418,7 @@ ${readme || `<p>Esse pacote ainda não tem README.${repo ? ` Veja o código no <
             ${pkg.license ? `<dt>Licença</dt><dd>${escape(pkg.license)}</dd>` : ""}
             ${repo ? `<dt>Repositório</dt><dd><a href="${repo}" rel="noopener">${escape(pkg.repository.replace(/^https:\/\/(www\.)?/, ""))}</a></dd>` : ""}
           </dl>
+          ${templates ? `<h2>Templates</h2><ul class="pkg-list pkg-templates">${templates}</ul>` : ""}
           ${deps ? `<h2>Usa</h2><ul class="pkg-list">${deps}</ul>` : ""}
           <h2>Versões</h2>
           <ul class="pkg-list pkg-versions">${versions}</ul>

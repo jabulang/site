@@ -1335,9 +1335,57 @@ pre {
 }
 
 .pkg-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
   margin: 0;
   font: 600 18px var(--mono);
   overflow-wrap: anywhere;
+}
+
+.pkg-icon,
+.pkg-icon-big {
+  flex: none;
+  border-radius: 8px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.pkg-icon-big {
+  border-radius: 16px;
+}
+
+.pkg-title-icon {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  column-gap: 18px;
+  align-items: center;
+}
+
+.pkg-title-icon > :not(.pkg-icon-big) {
+  grid-column: 2;
+}
+
+.pkg-title-icon .pkg-icon-big {
+  grid-row: 1 / span 3;
+  align-self: start;
+}
+
+@media (max-width: 560px) {
+  .pkg-title-icon {
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 14px;
+  }
+
+  .pkg-title-icon .pkg-icon-big {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+.pkg-templates code {
+  font-size: 13px;
 }
 
 .pkg-card h2 a {
@@ -1676,7 +1724,7 @@ pre {
   }
 
   .pkg-page {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .pkg-side {
@@ -1706,5 +1754,124 @@ pre {
 
   .pkg-install {
     flex-wrap: wrap;
+  }
+}
+
+/* Charts of the performance page: ```barras and ```destaques in the docs */
+.docs-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 24px 0 8px;
+}
+
+.docs-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.docs-stat strong {
+  color: var(--brilho);
+  font: 700 28px var(--mono);
+  letter-spacing: -0.02em;
+}
+
+.docs-stat span {
+  color: var(--texto-2);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.docs-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 18px 0 28px;
+  padding: 16px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.docs-bars-head,
+.docs-bars-row {
+  display: grid;
+  grid-template-columns: 110px repeat(var(--columns), minmax(0, 1fr));
+  gap: 14px;
+  align-items: center;
+}
+
+.docs-bars-head {
+  padding-bottom: 6px;
+  color: var(--texto-2);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.docs-bars-name {
+  font: 500 14px var(--mono);
+  color: var(--texto-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.docs-bars-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 24px;
+}
+
+.docs-bars-bar {
+  flex: none;
+  height: 10px;
+  max-width: calc(100% - 74px);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.docs-bars-value {
+  flex: none;
+  color: var(--texto-2);
+  font: 13px var(--mono);
+  white-space: nowrap;
+}
+
+.docs-bars-mine .docs-bars-name,
+.docs-bars-mine .docs-bars-value {
+  color: var(--polpa);
+  font-weight: 700;
+}
+
+.docs-bars-mine .docs-bars-bar {
+  background: linear-gradient(90deg, var(--roxo), var(--brilho));
+}
+
+@media (max-width: 640px) {
+  .docs-bars-head,
+  .docs-bars-row {
+    grid-template-columns: 86px repeat(var(--columns), minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .docs-bars-name {
+    font-size: 12px;
+  }
+
+  .docs-bars-bar {
+    max-width: calc(100% - 58px);
+  }
+
+  .docs-bars-value {
+    font-size: 11px;
   }
 }
