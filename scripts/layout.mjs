@@ -1,3 +1,7 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { BookOpen, Code2, Gauge, Heart, Moon, Package, Sun, Users } from "lucide-react";
+import { siDiscord, siGithub } from "simple-icons";
 // What the docs and the package pages share: the navbar, the <head> tags, code highlighting
 // and turning HTML into a short description.
 import { readFile } from "node:fs/promises";
@@ -102,7 +106,8 @@ export function headTags({ title, description, url, type = "article", image = `$
     <meta name="description" content="${d}" />
     ${noindex ? '<meta name="robots" content="noindex" />' : `<link rel="canonical" href="${SITE}${url}" />`}
     <meta name="theme-color" content="#120A1C" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
+    <script>(function(){var d=document.documentElement,t;d.classList.add("js");try{t=localStorage.getItem("jabu-tema")}catch(e){}if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";d.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m&&t==="light")m.setAttribute("content","#FBF9FE")})()</script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -121,27 +126,71 @@ export function headTags({ title, description, url, type = "article", image = `$
     <meta name="twitter:image" content="${image}" />`;
 }
 
+const icon = (Icon, size = 16) => renderToStaticMarkup(createElement(Icon, { size, "aria-hidden": "true" }));
+
 export function header({ badge, menu }) {
+  const links = [
+    ["/docs/", "Documentação", BookOpen, badge === "docs"],
+    ["/marketplace/", "Pacotes", Package, badge === "pacotes"],
+    ["/#exemplos", "Exemplos", Code2, false],
+    ["/docs/guias/desempenho/", "Desempenho", Gauge, false],
+    ["/#comunidade", "Comunidade", Users, false],
+  ];
+  const nav = links
+    .map(([href, label, Icon, current]) => `<a href="${href}"${current ? ' aria-current="page"' : ""}>${icon(Icon)}${label}</a>`)
+    .join("\n          ");
   return `    <header class="navbar">
       <a class="skip" href="#conteudo">Pular para o conteúdo</a>
       <div class="navbar-bar">
         <div class="navbar-left">
-          <a href="/" class="navbar-logo" aria-label="Jabu, ir para o início"><img src="/logo.svg" alt="Jabu" width="76" height="35" /></a>
-          ${badge ? `<span class="docs-badge">${badge}</span>` : ""}
+          <a href="/" class="navbar-logo" aria-label="Jabu, ir para o início"><img class="for-dark" src="/logo.svg" alt="Jabu" width="76" height="35" /><img class="for-light" src="/logo-claro.svg" alt="Jabu" width="76" height="35" /></a>
+          ${badge ? `<span class="navbar-section">${badge}</span>` : ""}
         </div>
         <nav class="navbar-links" aria-label="Principal">
-          <a href="/docs/"${badge === "docs" ? ' aria-current="page"' : ""}>Documentação</a>
-          <a href="/marketplace/"${badge === "pacotes" ? ' aria-current="page"' : ""}>Pacotes</a>
-          <a href="/#exemplos">Exemplos</a>
-          <a href="https://discord.gg/EQHv5rhUmX" rel="noopener">Discord</a>
-          <a href="https://github.com/jabulang/jabu" rel="noopener">GitHub</a>
+          ${nav}
         </nav>
         <div class="navbar-actions">
+          <button type="button" class="navbar-icon theme-toggle" data-theme-toggle aria-label="Trocar entre tema claro e escuro">${icon(Sun, 18).replace("<svg", '<svg class="icon-sun"')}${icon(Moon, 18).replace("<svg", '<svg class="icon-moon"')}</button>
           <a class="button button-primary navbar-cta" href="/#instalar">Instalar</a>
-          ${menu ? '<button class="docs-menu-button" type="button" aria-expanded="false" aria-controls="docs-nav">Menu</button>' : ""}
+          ${menu ? `<button class="docs-menu-button" type="button" aria-expanded="false" aria-controls="docs-nav" aria-label="Abrir o menu da documentação">${icon(BookOpen, 16)}<span>Menu</span></button>` : ""}
         </div>
       </div>
-    </header>`;
+    </header>
+    <script>${SHARED}</script>`;
+}
+
+// The theme button and the wave on buttons, the same as on the home page (src/App.tsx).
+const SHARED = `(function(){var b=document.querySelector("[data-theme-toggle]");if(b)b.addEventListener("click",function(){var d=document.documentElement,t=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#FBF9FE":"#120A1C");try{localStorage.setItem("jabu-tema",t)}catch(e){}});document.addEventListener("pointerdown",function(e){var t=e.target&&e.target.closest&&e.target.closest(".button");if(!t)return;var r=t.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,w=document.createElement("span");w.className="ripple";w.style.width=w.style.height=s+"px";w.style.left=(e.clientX-r.left-s/2)+"px";w.style.top=(e.clientY-r.top-s/2)+"px";t.appendChild(w);w.addEventListener("animationend",function(){w.remove()})})})()`;
+
+const brand = (path, label) =>
+  `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="${label}"><path d="${path}"/></svg>`;
+const flag = (width) =>
+  `<svg width="${width}" height="${Math.round((width * 14) / 20)}" viewBox="0 0 20 14" role="img" aria-label="Bandeira do Brasil"><rect width="20" height="14" rx="1.6" fill="#009c3b"/><path d="M10 1.4 18.2 7 10 12.6 1.8 7Z" fill="#ffdf00"/><circle cx="10" cy="7" r="3.45" fill="#002776"/><path d="M6.62 6.35c2.3-.42 4.85.08 6.78 1.47" fill="none" stroke="#fff" stroke-width=".62"/></svg>`;
+
+const DISCORD = "https://discord.gg/EQHv5rhUmX";
+const GITHUB = "https://github.com/jabulang/jabu";
+const COLUMNS = [
+  ["Linguagem", [["/docs/comecando/", "Começando"], ["/docs/", "Documentação"], ["/#exemplos", "Exemplos"], ["/docs/guias/desempenho/", "Desempenho"]]],
+  ["Ecossistema", [["/marketplace/", "Pacotes"], ["/docs/guias/editores/", "Editores e VS Code"], ["/docs/guias/deploy/", "Deploy e Docker"], [`${GITHUB}/releases`, "Versões"]]],
+  ["Comunidade", [[DISCORD, "Discord"], [GITHUB, "GitHub"], ["/docs/guias/pacotes/", "Publicar um pacote"], [`${GITHUB}/blob/main/CHANGELOG.md`, "O que mudou"]]],
+];
+
+// The footer, the same as the one on the home page (Footer in src/components/Sections.tsx).
+export function footer() {
+  const columns = COLUMNS.map(([title, links]) =>
+    `<div><h3>${title}</h3><ul>${links.map(([href, label]) => `<li><a href="${href}">${label}</a></li>`).join("")}</ul></div>`).join("");
+  const heart = icon(Heart, 15).replace("<svg", '<svg class="footer-heart"');
+  return `    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a href="/" class="footer-logo" aria-label="Jabu, ir para o início"><img class="for-dark" src="/logo.svg" alt="Jabu" width="84" height="39" /><img class="for-light" src="/logo-claro.svg" alt="Jabu" width="84" height="39" /></a>
+          <p>Uma linguagem simples de ler que vira um executável nativo.</p>
+          <div class="footer-social"><a href="${DISCORD}" aria-label="Discord da Jabu">${brand(siDiscord.path, "Discord")}</a><a href="${GITHUB}" aria-label="Jabu no GitHub">${brand(siGithub.path, "GitHub")}</a><span class="footer-flag">${flag(22)} Feita no Brasil</span></div>
+        </div>
+        <nav class="footer-columns" aria-label="Rodapé">${columns}</nav>
+      </div>
+      <div class="footer-bottom"><span>Open source, licença MIT</span><a class="footer-made" href="https://vinipires.dev">Feito com ${heart} por vinipires.dev</a></div>
+    </footer>`;
 }
 
 // The <link> and <script> tags Vite wrote for the home page: the docs only need its CSS.

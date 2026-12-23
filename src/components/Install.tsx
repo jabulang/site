@@ -1,15 +1,18 @@
+import { Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 import { installers, type Platform } from "../site";
-import { CheckIcon, CopyIcon, LinuxIcon, WindowsIcon } from "./Icons";
+import { AppleIcon, LinuxIcon, WindowsIcon } from "./Icons";
 
-const icons = { windows: WindowsIcon, linux: LinuxIcon };
+const icons = { windows: WindowsIcon, linux: LinuxIcon, mac: AppleIcon };
 
 export function Install() {
   const [platform, setPlatform] = useState<Platform>("windows");
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    if (!/Windows/i.test(navigator.userAgent)) setPlatform("linux");
+    const agent = navigator.userAgent;
+    if (/Mac OS X|Macintosh/i.test(agent)) setPlatform("mac");
+    else if (!/Windows/i.test(agent)) setPlatform("linux");
   }, []);
 
   const current = installers[platform];
@@ -36,7 +39,7 @@ export function Install() {
               className="install-tab"
               onClick={() => setPlatform(key)}
             >
-              <Icon size={16} />
+              <Icon size={15} />
               {installers[key].label}
             </button>
           );
@@ -48,9 +51,8 @@ export function Install() {
           <span className="cmd">{current.tool}</span>
           <span className="rest">{current.rest}</span>
         </code>
-        <button type="button" className="install-copy" onClick={copy} aria-label="Copiar comando">
-          {copied ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
-          <span>{copied ? "Copiado" : "Copiar"}</span>
+        <button type="button" className="install-copy" onClick={copy} aria-label={copied ? "Copiado" : "Copiar comando"}>
+          {copied ? <Check size={16} /> : <Copy size={16} />}
         </button>
       </div>
       <p className="install-note">{current.note}</p>

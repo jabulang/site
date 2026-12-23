@@ -4,7 +4,8 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join, posix, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Marked } from "marked";
-import { SITE, cssFromHome, describe, escape, header, headTags, highlight, looksLikeJabu, plainText } from "./layout.mjs";
+import { siBun, siC, siGo, siNodedotjs, siPython } from "simple-icons";
+import { SITE, cssFromHome, describe, escape, footer, header, headTags, highlight, looksLikeJabu, plainText } from "./layout.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SOURCE = join(ROOT, "content", "docs");
@@ -65,6 +66,17 @@ function order(files) {
 /* ```barras: a chart instead of a table. First line: the titles of the columns;
    then "name | 66 ms | 1,7 MB". The longest bar of each column fills the space,
    and the row whose name starts with "Jabu" stands out. */
+const LOGOS = { c: siC, go: siGo, node: siNodedotjs, bun: siBun, python: siPython };
+function languageOf(name) {
+  const first = name.toLowerCase().split(/[\s(]/)[0];
+  return first === "jabu" || LOGOS[first] ? first : "";
+}
+function logo(lang) {
+  if (lang === "jabu") return '<img class="docs-bars-logo for-dark" src="/simbolo.svg" alt="" width="16" height="16" /><img class="docs-bars-logo for-light" src="/simbolo-claro.svg" alt="" width="16" height="16" />';
+  if (!LOGOS[lang]) return "";
+  return `<svg class="docs-bars-logo lang-${lang}" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${LOGOS[lang].path}"/></svg>`;
+}
+
 function bars(text) {
   const lines = text.trim().split("\n").map((line) => line.split("|").map((cell) => cell.trim()));
   const [titles, ...rows] = lines;
@@ -73,6 +85,7 @@ function bars(text) {
   const cells = rows
     .map((row) => {
       const mine = /^jabu\b/i.test(row[0]) ? " docs-bars-mine" : "";
+      const lang = languageOf(row[0]);
       const columns = titles
         .map((_, c) => {
           const value = number(row[c + 1]);
@@ -81,7 +94,7 @@ function bars(text) {
             `<span class="docs-bars-value">${escape(row[c + 1] ?? "")}</span></span>`;
         })
         .join("");
-      return `<div class="docs-bars-row${mine}"><span class="docs-bars-name">${escape(row[0])}</span>${columns}</div>`;
+      return `<div class="docs-bars-row${mine}${lang ? ` bench-${lang}` : ""}"><span class="docs-bars-name">${logo(lang)}${escape(row[0])}</span>${columns}</div>`;
     })
     .join("\n");
   const head = titles.map((title) => `<span>${escape(title)}</span>`).join("");
@@ -181,12 +194,26 @@ ${header({ badge: "", menu: false })}
         </div>
       </div>
     </main>
+${footer()}
   </body>
 </html>
 `;
 }
 
+// "Nesta página": the h2 of the page, for the column on the right.
+function contents(body) {
+  const items = [...body.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)].map(([, id, inner]) => {
+    const text = inner.replace(/<a class="docs-anchor"[^>]*>#<\/a>/, "").replace(/<[^>]+>/g, "").trim();
+    return `<a href="#${id}">${text}</a>`;
+  });
+  if (items.length < 2) return "";
+  return `<aside class="docs-toc" aria-label="Nesta página"><p>Nesta página</p><nav>${items.join("")}</nav></aside>`;
+}
+
 function page({ head, current, pages, body, prev, next }) {
+  const toc = contents(body);
+  const crumb = current.url === "/docs/" ? "" :
+    `<p class="docs-crumb"><a href="/docs/">Documentação</a><span aria-hidden="true">/</span>${escape(current.group)}</p>`;
   const title = current.url === "/docs/" ? "Documentação da Jabu" : `${current.title} · Documentação da Jabu`;
   return `<!doctype html>
 <html lang="pt-BR">
@@ -197,17 +224,19 @@ ${head}
   <body class="docs-body">
 ${header({ badge: "docs", menu: true })}
 
-    <div class="docs">
+    <div class="docs${toc ? " has-toc" : ""}">
       <aside class="docs-side" id="docs-nav">
         <label class="docs-search">
           <span class="visually-hidden">Buscar na documentação</span>
-          <input type="search" placeholder="Buscar na documentação" autocomplete="off" />
+          <input type="search" placeholder="Buscar nas docs" autocomplete="off" />
+          <kbd aria-hidden="true">/</kbd>
         </label>
         <div class="docs-results" hidden></div>
         <nav class="docs-nav" aria-label="Documentação">${sidebar(pages, current)}</nav>
       </aside>
 
       <main class="docs-main" id="conteudo">
+        ${crumb}
         <article class="docs-prose">
 ${body}
         </article>
@@ -217,9 +246,11 @@ ${body}
         </nav>
         <p class="docs-edit"><a href="${EDIT}${current.file}" rel="noopener">Editar esta página no GitHub</a></p>
       </main>
+      ${toc}
     </div>
 
     <script>${CLIENT}</script>
+${footer()}
   </body>
 </html>
 `;
@@ -243,11 +274,42 @@ const CLIENT = `
 
   const menu = document.querySelector(".docs-menu-button");
   const side = document.querySelector(".docs-side");
-  menu.addEventListener("click", () => {
-    const open = side.classList.toggle("is-open");
+  const label = menu.querySelector("span");
+  const setMenu = (open) => {
+    side.classList.toggle("is-open", open);
+    document.documentElement.classList.toggle("menu-open", open);
     menu.setAttribute("aria-expanded", String(open));
-    menu.textContent = open ? "Fechar" : "Menu";
+    label.textContent = open ? "Fechar" : "Menu";
+  };
+  menu.addEventListener("click", () => setMenu(!side.classList.contains("is-open")));
+  side.addEventListener("click", (event) => {
+    if (event.target.closest("a")) setMenu(false);
   });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setMenu(false);
+  });
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 960) setMenu(false);
+  });
+
+  const tocLinks = [...document.querySelectorAll(".docs-toc a")];
+  if (tocLinks.length && "IntersectionObserver" in window) {
+    const byId = new Map(tocLinks.map((link) => [decodeURIComponent(link.hash.slice(1)), link]));
+    const visible = new Set();
+    const mark = () => {
+      const heads = [...byId.keys()].map((id) => document.getElementById(id)).filter(Boolean);
+      let current = heads[0];
+      for (const h of heads) if (h.getBoundingClientRect().top < window.innerHeight * 0.35) current = h;
+      tocLinks.forEach((link) => link.classList.toggle("is-current", byId.get(current.id) === link));
+    };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+      mark();
+    }, { rootMargin: "-100px 0px -60% 0px" });
+    byId.forEach((_, id) => { const h = document.getElementById(id); if (h) observer.observe(h); });
+    window.addEventListener("scroll", mark, { passive: true });
+    mark();
+  }
 
   const input = document.querySelector(".docs-search input");
   const results = document.querySelector(".docs-results");

@@ -1,117 +1,72 @@
-import { siDiscord, siGithub, siLinux } from "simple-icons";
+import { faWindows } from "@fortawesome/free-brands-svg-icons";
+import { siApple, siBun, siC, siDiscord, siGithub, siGo, siLinux, siNodedotjs, siPython } from "simple-icons";
 
 type IconProps = { size?: number; className?: string };
 
-function Brand({ path, size = 18, className, title }: IconProps & { path: string; title: string }) {
+// Brand marks come from icon sets (simple-icons and Font Awesome), as the brands publish them.
+function Brand({ path, size = 18, className, title, box = "0 0 24 24" }: IconProps & { path: string; title: string; box?: string }) {
   return (
-    <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="currentColor" role="img" aria-label={title}>
+    <svg className={className} width={size} height={size} viewBox={box} fill="currentColor" role="img" aria-label={title}>
       <path d={path} />
     </svg>
   );
 }
 
+const windows = faWindows.icon;
+
 export const DiscordIcon = (props: IconProps) => <Brand path={siDiscord.path} title="Discord" {...props} />;
 export const GithubIcon = (props: IconProps) => <Brand path={siGithub.path} title="GitHub" {...props} />;
 export const LinuxIcon = (props: IconProps) => <Brand path={siLinux.path} title="Linux" {...props} />;
+export const AppleIcon = (props: IconProps) => <Brand path={siApple.path} title="macOS" {...props} />;
+export const WindowsIcon = (props: IconProps) => (
+  <Brand path={String(windows[4])} title="Windows" box={`0 0 ${windows[0]} ${windows[1]}`} {...props} />
+);
 
-function Line({ size = 18, className, children, title }: IconProps & { children: React.ReactNode; title?: string }) {
+// The languages of the benchmark, each in its own color.
+export const languages = {
+  Jabu: { color: "#7a3ce0", path: "" },
+  C: { color: "#a8b9cc", path: siC.path },
+  Go: { color: "#00add8", path: siGo.path },
+  Node: { color: "#5fa04e", path: siNodedotjs.path },
+  Bun: { color: "#f9f1e1", path: siBun.path },
+  Python: { color: "#3776ab", path: siPython.path },
+} as const;
+
+export type Language = keyof typeof languages;
+
+export function LanguageMark({ name, size = 22 }: { name: Language; size?: number }) {
+  if (name === "Jabu") return <JabuMark size={size} className="lang-mark" />;
+  return <Brand path={languages[name].path} title={name} size={size} className={`lang-mark lang-${name.toLowerCase()}`} />;
+}
+
+export function JabuMark({ size = 16, className }: IconProps) {
   return (
-    <svg
-      className={className}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      role={title ? "img" : undefined}
-      aria-label={title}
-      aria-hidden={title ? undefined : true}
-    >
-      {children}
-    </svg>
+    <span className={`jabu-mark ${className ?? ""}`} style={{ width: size, height: size }} aria-hidden="true">
+      <img className="for-dark" src="/simbolo.svg" width={size} height={size} alt="" />
+      <img className="for-light" src="/simbolo-claro.svg" width={size} height={size} alt="" />
+    </span>
   );
 }
 
-export const WindowsIcon = (props: IconProps) => (
-  <Line title="Windows" {...props}>
-    <rect x="3" y="4" width="18" height="16" rx="2.5" />
-    <path d="M3 9h18M7 6.5h.01M10 6.5h.01" />
-  </Line>
-);
+export function Logo({ width = 76 }: { width?: number }) {
+  const height = Math.round((width * 35) / 76);
+  return (
+    <>
+      <img className="for-dark" src="/logo.svg" alt="Jabu" width={width} height={height} />
+      <img className="for-light" src="/logo-claro.svg" alt="Jabu" width={width} height={height} />
+    </>
+  );
+}
 
-export const CodeIcon = (props: IconProps) => (
-  <Line title="VS Code" {...props}>
-    <path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />
-  </Line>
-);
-
-export const TerminalIcon = (props: IconProps) => (
-  <Line {...props}>
-    <rect x="2.5" y="4" width="19" height="16" rx="2.5" />
-    <path d="m7 9.5 3 2.5-3 2.5M12.5 15H17" />
-  </Line>
-);
-
-export const BoltIcon = (props: IconProps) => (
-  <Line {...props}>
-    <path d="M13 2 4 14h7l-1 8 9-12h-7z" />
-  </Line>
-);
-
-export const AlertIcon = (props: IconProps) => (
-  <Line {...props}>
-    <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
-    <path d="M12 9v4M12 17h.01" />
-  </Line>
-);
-
-export const ShieldIcon = (props: IconProps) => (
-  <Line {...props}>
-    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-    <path d="m9 12 2 2 4-4" />
-  </Line>
-);
-
-export const TypeIcon = (props: IconProps) => (
-  <Line {...props}>
-    <path d="M4 7V4h16v3M9 20h6M12 4v16" />
-  </Line>
-);
-
-export const CopyIcon = (props: IconProps) => (
-  <Line {...props}>
-    <rect x="9" y="9" width="12" height="12" rx="2.5" />
-    <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
-  </Line>
-);
-
-export const CheckIcon = (props: IconProps) => (
-  <Line {...props}>
-    <path d="m5 12 5 5 9-10" />
-  </Line>
-);
-
-export const MenuIcon = (props: IconProps) => (
-  <Line {...props}>
-    <path d="M4 7h16M4 12h16M4 17h16" />
-  </Line>
-);
-
-export const CloseIcon = (props: IconProps) => (
-  <Line {...props}>
-    <path d="M6 6l12 12M18 6 6 18" />
-  </Line>
-);
-
-export const ArrowIcon = (props: IconProps) => (
-  <Line {...props}>
-    <path d="M5 12h14M13 6l6 6-6 6" />
-  </Line>
-);
-
-export function JabuMark({ size = 16, className }: IconProps) {
-  return <img className={className} src="/simbolo.svg" width={size} height={size} alt="" aria-hidden="true" />;
+// The flag of Brazil, drawn by hand: green field, yellow rhombus, blue globe and the white band.
+export function BrazilFlag({ width = 28, className }: { width?: number; className?: string }) {
+  const height = Math.round((width * 14) / 20);
+  return (
+    <svg className={className} width={width} height={height} viewBox="0 0 20 14" role="img" aria-label="Bandeira do Brasil">
+      <rect width="20" height="14" rx="1.6" fill="#009c3b" />
+      <path d="M10 1.4 18.2 7 10 12.6 1.8 7Z" fill="#ffdf00" />
+      <circle cx="10" cy="7" r="3.45" fill="#002776" />
+      <path d="M6.62 6.35c2.3-.42 4.85.08 6.78 1.47" fill="none" stroke="#fff" strokeWidth=".62" />
+    </svg>
+  );
 }

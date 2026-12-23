@@ -10,7 +10,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { Marked } from "marked";
-import { SITE, cssFromHome, describe, escape, header, headTags, highlight, looksLikeJabu } from "./layout.mjs";
+import { SITE, cssFromHome, describe, escape, footer, header, headTags, highlight, looksLikeJabu } from "./layout.mjs";
 
 const REGISTRY = "https://codeload.github.com/jabulang/packages/tar.gz/refs/heads/main";
 const REGISTRY_PAGE = "https://github.com/jabulang/packages";
@@ -347,6 +347,7 @@ ${cards}
       </section>
     </main>
     <script>${SCRIPT}</script>
+${footer()}
   </body>
 </html>
 `;
@@ -427,6 +428,7 @@ ${readme || `<p>Esse pacote ainda não tem README.${repo ? ` Veja o código no <
       </div>
     </main>
     <script>${SCRIPT}</script>
+${footer()}
   </body>
 </html>
 `;
