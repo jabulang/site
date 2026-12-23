@@ -28,8 +28,13 @@ esac
 command -v curl >/dev/null 2>&1 || fail "curl is needed to install Jabu"
 command -v tar >/dev/null 2>&1 || fail "tar is needed to install Jabu"
 
-tag=$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" | grep '"tag_name"' | head -n 1 | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/')
-[ -n "$tag" ] || fail "could not find the latest Jabu version"
+# github.com/<repo>/releases/latest answers with a redirect to .../releases/tag/v1.2.3. Unlike the
+# GitHub API, it has no limit of requests per hour, so everyone behind the same IP can install.
+tag=$(curl -fsSI "https://github.com/$repo/releases/latest" | tr -d '\r' | sed -n 's|^[Ll]ocation:.*/releases/tag/||p' | head -n 1)
+if [ -z "$tag" ]; then
+    tag=$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" | grep '"tag_name"' | head -n 1 | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/')
+fi
+[ -n "$tag" ] || fail "could not find the latest Jabu version. Check your internet and try again"
 version="${tag#v}"
 name="jabu-$version-$os-$arch"
 

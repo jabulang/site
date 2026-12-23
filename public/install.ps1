@@ -5,11 +5,30 @@ $repo = "jabulang/jabu"
 $dir = if ($env:JABU_INSTALL) { $env:JABU_INSTALL } else { Join-Path $env:USERPROFILE ".jabu" }
 $bin = Join-Path $dir "bin"
 
-$release = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest"
-$asset = $release.assets | Where-Object { $_.name -like "*windows-x86_64.zip" } | Select-Object -First 1
-if (-not $asset) { throw "No Windows download was found in the latest Jabu release." }
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-$version = $release.tag_name.TrimStart("v")
+# github.com/<repo>/releases/latest answers with a redirect to .../releases/tag/v1.2.3. Unlike the
+# GitHub API, it has no limit of requests per hour, so everyone behind the same IP can install.
+function Get-LatestTag {
+    try {
+        $request = [System.Net.WebRequest]::Create("https://github.com/$repo/releases/latest")
+        $request.AllowAutoRedirect = $false
+        $request.UserAgent = "jabu-installer"
+        $response = $request.GetResponse()
+        $location = $response.Headers["Location"]
+        $response.Close()
+        if ($location -match "/releases/tag/([^/?#]+)") { return $Matches[1] }
+    } catch { }
+    try {
+        return (Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest").tag_name
+    } catch { }
+    return $null
+}
+
+$tag = Get-LatestTag
+if (-not $tag) { throw "Could not find the latest Jabu version. Check your internet and try again." }
+$version = $tag.TrimStart("v")
+$download = "https://github.com/$repo/releases/download/$tag/jabu-$version-windows-x86_64.zip"
 $current = $env:JABU_CURRENT
 if ($current -eq $version) {
     Write-Host "Jabu $version is already the latest version"
@@ -25,7 +44,7 @@ if ($current) {
 $tmp = Join-Path $env:TEMP ("jabu-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $tmp | Out-Null
 try {
-    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile (Join-Path $tmp "jabu.zip")
+    Invoke-WebRequest -Uri $download -OutFile (Join-Path $tmp "jabu.zip") -UseBasicParsing
     Expand-Archive -Path (Join-Path $tmp "jabu.zip") -DestinationPath $tmp
     $source = Get-ChildItem -Path $tmp -Directory | Select-Object -First 1
 
