@@ -70,9 +70,9 @@ function send(request, response, status, entry, extra = {}) {
   response.end(request.method === "HEAD" ? undefined : body);
 }
 
-// The package pages are made again every 30 minutes, so a package accepted in
+// The package pages are made again every 10 minutes, so a package accepted in
 // github.com/jabulang/packages shows up here without a new deploy.
-const REFRESH = 30 * 60 * 1000;
+const REFRESH = 10 * 60 * 1000;
 async function refreshPackages() {
   try {
     const names = await buildMarketplace(ROOT);

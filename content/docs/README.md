@@ -18,6 +18,7 @@ Se você está começando agora, vai na ordem:
 8. [Opcionais e erros](08-opcionais-e-erros.md): lidar com o que pode faltar ou dar errado
 9. [Módulos e pacotes](09-modulos-e-pacotes.md): dividir em arquivos e usar código dos outros
 10. [Memória](10-memoria.md): por que você não precisa liberar nada
+11. [Testes](11-testes.md): `test "..." { }`, `check` e `jabu test`
 
 ## Biblioteca padrão
 
@@ -31,6 +32,7 @@ Já vem com a Jabu. É só dar `import`:
 - [jabu/ws](std/ws.md): WebSocket, pra bots e tempo real
 - [jabu/term](std/term.md): teclas uma a uma, cores e cursor, pra menus e jogos no terminal
 - [jabu/crypto](std/crypto.md): SHA-256, HMAC, base64, números aleatórios seguros, UUID e Ed25519
+- [jabu/image](std/image.md): abrir, redimensionar, cortar e salvar imagens, e ler as cores dos pixels
 
 ## Guias
 

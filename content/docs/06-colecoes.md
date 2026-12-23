@@ -29,6 +29,7 @@ fn main() {
 | `.has(x)` | `true` se o item está na lista |
 | `.clear()` | esvazia |
 | `.join(sep)` | junta uma lista de textos |
+| `.repeat(n)` | uma lista nova com os itens repetidos `n` vezes: `[0].repeat(3)` dá `[0, 0, 0]` |
 
 Uma lista vazia precisa do tipo, senão a Jabu não sabe o que vai dentro:
 
@@ -83,6 +84,19 @@ fn main() {
 | `.clear()` | esvazia |
 
 As chaves podem ser `str` ou `int`. O mapa lembra a ordem em que você colocou as coisas.
+
+## Comparando
+
+`==` compara item por item. Dois mapas são iguais quando têm as mesmas chaves e valores, em qualquer ordem:
+
+```jabu
+fn main() {
+    print([1, 2] == [1, 2])
+    print({"a": 1, "b": 2} == {"b": 2, "a": 1})
+    let vazia: [int] = []
+    print(vazia == [])
+}
+```
 
 ## Cópias
 
