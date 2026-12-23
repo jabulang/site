@@ -1020,7 +1020,7 @@ td.is-jabu .compare-text {
 .bench-row {
   --cor: var(--tronco);
   display: grid;
-  grid-template-columns: 104px minmax(0, 1fr) 82px 64px;
+  grid-template-columns: 140px minmax(0, 1fr) 82px 64px;
   gap: 16px;
   align-items: center;
 }
@@ -1036,6 +1036,7 @@ td.is-jabu .compare-text {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  white-space: nowrap;
   color: var(--texto-2);
   font-weight: 600;
   font-size: 15px;
@@ -1866,8 +1867,8 @@ td.is-jabu .compare-text {
   }
 
   .bench-row {
-    grid-template-columns: 84px minmax(0, 1fr) 76px;
-    gap: 12px;
+    grid-template-columns: 122px minmax(0, 1fr) 70px;
+    gap: 10px;
   }
 
   .bench-tabs {
@@ -1941,6 +1942,15 @@ td.is-jabu .compare-text {
 
   .bench-stats strong {
     font-size: 36px;
+  }
+
+  .bench-name,
+  .bench-value {
+    font-size: 13px;
+  }
+
+  .bench-name {
+    gap: 8px;
   }
 
   .compare th,
@@ -3380,4 +3390,67 @@ td.is-jabu .compare-text {
   .docs-side.is-open {
     overscroll-behavior: contain;
   }
+}
+
+/* Benchmark: what each test shows, and the question everybody asks */
+
+.bench-explain {
+  margin: 20px 0 0;
+  padding: 14px 16px;
+  border-left: 3px solid var(--brilho);
+  border-radius: 0 12px 12px 0;
+  background: var(--wash);
+  color: var(--texto-2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.bench-faq {
+  max-width: 760px;
+  margin-top: 32px;
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  background: var(--superficie);
+}
+
+.bench-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  color: var(--polpa);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.bench-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.bench-faq summary::after {
+  content: "+";
+  color: var(--brilho);
+  font: 600 20px var(--mono);
+  transition: transform 0.2s ease;
+}
+
+.bench-faq[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.bench-faq p {
+  margin: 0;
+  padding: 0 18px 18px;
+  color: var(--texto-2);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.bench-note code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--wash-2);
+  font-size: 0.88em;
 }

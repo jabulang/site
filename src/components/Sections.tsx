@@ -88,8 +88,8 @@ const compare: { label: string; cells: [Cell, Cell, Cell, Cell] }[] = [
   { label: "Vira um executável nativo", cells: [true, false, false, true] },
   { label: "Roda sem nada instalado no servidor", cells: [true, false, false, true] },
   { label: "Esquecer de tratar um erro não compila", cells: [true, false, false, false] },
-  { label: "Tempo pra abrir e fechar", cells: ["1,3 ms", "14 ms", "25 ms", "1,2 ms"] },
-  { label: "Memória nas chamadas de função", cells: ["1,7 MB", "11 MB", "39 MB", "1,8 MB"] },
+  { label: "Tempo pra abrir e fechar", cells: ["1,2 ms", "15 ms", "30 ms", "1,4 ms"] },
+  { label: "Memória nas chamadas de função", cells: ["1,4 MB", "11 MB", "39 MB", "1,8 MB"] },
   { label: "Tamanho do programa", cells: ["17 KB", "precisa do Python", "precisa do Node", "uns 2 MB"] },
 ];
 const compareLanguages: Language[] = ["Jabu", "Python", "Node", "Go"];
@@ -180,10 +180,13 @@ export function Bench() {
       <div className="section-head reveal">
         <p className="section-kicker">Desempenho</p>
         <h2>
-          Perto do <span className="tx-go">Go</span>, bem à frente do <span className="tx-node">Node</span> e do{" "}
+          No nível do <span className="tx-go">Go</span>, muito à frente do <span className="tx-node">Node</span> e do{" "}
           <span className="tx-python">Python</span>
         </h2>
-        <p>Os mesmos programas em seis linguagens, na mesma máquina. Quanto maior a barra, mais rápido.</p>
+        <p>
+          Os mesmos programas nas mesmas linguagens, na mesma máquina e sempre na mesma ordem. O C vem primeiro
+          porque é o teto: a Jabu vira C. Quanto maior a barra, mais rápido.
+        </p>
       </div>
 
       <div className="bench-layout">
@@ -204,8 +207,8 @@ export function Bench() {
           <p className="bench-about">{test.about}</p>
           <ul className="bench-rows" role="tabpanel">
             {test.rows.map((row) => (
-              <li key={row.name} className={`bench-row bench-${row.name.toLowerCase()}`}>
-                <span className="bench-name"><LanguageMark name={row.name} size={18} />{row.name}</span>
+              <li key={row.label ?? row.name} className={`bench-row bench-${row.name.toLowerCase()}`}>
+                <span className="bench-name"><LanguageMark name={row.name} size={18} />{row.label ?? row.name}</span>
                 <span className="bench-track">
                   <span className="bench-bar" style={{ width: `${Math.max(1.5, (fastest / row.ms) * 100)}%` }} />
                 </span>
@@ -214,11 +217,23 @@ export function Bench() {
               </li>
             ))}
           </ul>
+          <p className="bench-explain">{test.note}</p>
         </div>
       </div>
 
+      <details className="bench-faq reveal">
+        <summary>Dá pra Jabu ser mais rápida que o C?</summary>
+        <p>
+          Não de verdade. A Jabu vira C e o mesmo gcc compila os dois, então o melhor possível é empatar, e é o que
+          acontece pra ligar e quase acontece no mapa. Quando a Jabu ou o Go aparecem com 0,1 ms a menos que o C,
+          é variação da medida, não vitória. O ganho da Jabu é chegar nesse nível escrevendo como num script, e
+          ainda conferindo se a conta estourou e se a posição existe na lista, coisa que o C deixa passar.
+        </p>
+      </details>
+
       <p className="bench-note reveal">
-        Linux, Intel Xeon de 2,1 GHz, mediana de 10 voltas. O C puro ainda é mais rápido, e a gente mostra isso também.{" "}
+        Linux, Intel Xeon de 2,1 GHz, mediana de 10 voltas, Jabu 1.12. O Bun compilado é o mesmo JavaScript num
+        executável só, com <code>bun build --compile</code>.{" "}
         <a href="/docs/guias/desempenho/">Veja tudo e rode na sua máquina <ArrowRight size={14} aria-hidden="true" /></a>
       </p>
     </section>

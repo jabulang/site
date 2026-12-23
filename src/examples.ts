@@ -153,62 +153,70 @@ COPY . /app`,
   },
 ];
 
-// From bench/resultado.json (Linux, Xeon 2,1 GHz, 2 cores, median of 10 runs). The page
-// /docs/guias/desempenho/ has the rest, and how to run it on your machine.
-export type BenchRow = { name: "Jabu" | "C" | "Go" | "Node" | "Bun" | "Python"; ms: number; mb: number };
-export type BenchTest = { id: string; label: string; about: string; rows: BenchRow[] };
+// From bench/resultado.json (Linux, Xeon 2,1 GHz, 2 cores, median of 10 runs, Jabu 1.12). Always in
+// the same order, with C first: Jabu becomes C, so C is the ceiling. /docs/guias/desempenho/ has the rest.
+export type BenchRow = { name: "Jabu" | "C" | "Go" | "Node" | "Bun" | "Python"; label?: string; ms: number; mb: number };
+export type BenchTest = { id: string; label: string; about: string; note: string; rows: BenchRow[] };
 
 export const bench: BenchTest[] = [
   {
     id: "fib",
     label: "Funções",
     about: "fib(35): uns 30 milhões de chamadas de função",
+    note: "O C ganha aqui porque o gcc transforma parte da recursão num laço. A Jabu confere se cada conta estourou, e essa conferência impede o truque. O Go fica no mesmo lugar.",
     rows: [
       { name: "C", ms: 28, mb: 1.6 },
-      { name: "Jabu", ms: 66, mb: 1.7 },
-      { name: "Go", ms: 66, mb: 1.8 },
-      { name: "Bun", ms: 109, mb: 19 },
-      { name: "Node", ms: 131, mb: 39 },
-      { name: "Python", ms: 1152, mb: 11 },
+      { name: "Jabu", ms: 61, mb: 1.4 },
+      { name: "Go", ms: 63, mb: 1.8 },
+      { name: "Bun", label: "Bun compilado", ms: 102, mb: 20 },
+      { name: "Bun", ms: 101, mb: 20 },
+      { name: "Node", ms: 163, mb: 39 },
+      { name: "Python", ms: 1323, mb: 11 },
     ],
   },
   {
     id: "primos",
     label: "Laços",
     about: "Primos até 10 milhões, com uma lista de 10 milhões de posições",
+    note: "C, Go e Jabu ficam juntos, com a mesma memória. O que sobra de diferença é a Jabu conferir se cada posição existe na lista, coisa que o C não faz.",
     rows: [
-      { name: "C", ms: 54, mb: 11 },
-      { name: "Go", ms: 64, mb: 12 },
-      { name: "Jabu", ms: 91, mb: 34 },
-      { name: "Bun", ms: 209, mb: 105 },
-      { name: "Node", ms: 231, mb: 117 },
-      { name: "Python", ms: 2131, mb: 87 },
+      { name: "C", ms: 57, mb: 11 },
+      { name: "Jabu", ms: 65, mb: 11 },
+      { name: "Go", ms: 63, mb: 12 },
+      { name: "Bun", label: "Bun compilado", ms: 299, mb: 104 },
+      { name: "Bun", ms: 313, mb: 101 },
+      { name: "Node", ms: 345, mb: 117 },
+      { name: "Python", ms: 2347, mb: 87 },
     ],
   },
   {
     id: "mapa",
     label: "Texto e mapa",
     about: "1 milhão de textos montados e somados num mapa",
+    note: "A Jabu fica colada no C, que aqui usa uma tabela feita à mão só pra esse caso, e passa o Go gastando quase metade da memória dele.",
     rows: [
-      { name: "Go", ms: 87, mb: 6.9 },
-      { name: "C", ms: 101, mb: 2.1 },
-      { name: "Node", ms: 103, mb: 42 },
-      { name: "Jabu", ms: 119, mb: 7.1 },
-      { name: "Bun", ms: 136, mb: 28 },
-      { name: "Python", ms: 278, mb: 12 },
+      { name: "C", ms: 86, mb: 2.1 },
+      { name: "Jabu", ms: 92, mb: 3.8 },
+      { name: "Go", ms: 100, mb: 6.9 },
+      { name: "Bun", label: "Bun compilado", ms: 165, mb: 29 },
+      { name: "Bun", ms: 155, mb: 29 },
+      { name: "Node", ms: 112, mb: 43 },
+      { name: "Python", ms: 346, mb: 12 },
     ],
   },
   {
     id: "ligar",
     label: "Ligar",
     about: "Abrir, imprimir \"olá\" e fechar",
+    note: "Abaixo de 2 ms é empate: é o tempo que o sistema leva pra abrir qualquer programa. A diferença que conta aqui é pro Node e pro Python, que precisam carregar tudo antes.",
     rows: [
-      { name: "Go", ms: 1.2, mb: 1.8 },
-      { name: "Jabu", ms: 1.3, mb: 1.2 },
-      { name: "C", ms: 1.3, mb: 1.2 },
-      { name: "Bun", ms: 4, mb: 13 },
-      { name: "Python", ms: 14, mb: 11 },
-      { name: "Node", ms: 25, mb: 36 },
+      { name: "C", ms: 1.4, mb: 1.3 },
+      { name: "Jabu", ms: 1.2, mb: 1.3 },
+      { name: "Go", ms: 1.4, mb: 1.8 },
+      { name: "Bun", label: "Bun compilado", ms: 4.0, mb: 13 },
+      { name: "Bun", ms: 4.4, mb: 14 },
+      { name: "Node", ms: 30, mb: 37 },
+      { name: "Python", ms: 15, mb: 11 },
     ],
   },
 ];
