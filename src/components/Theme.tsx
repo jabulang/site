@@ -1,4 +1,5 @@
 import { Moon, Sun } from "lucide-react";
+import { useTexts } from "../i18n";
 
 // The theme is picked before the page paints, by the script in <head>, from what was
 // chosen last time or from the system. This button only flips it.
@@ -15,8 +16,9 @@ export function toggleTheme() {
 }
 
 export function ThemeToggle() {
+  const t = useTexts();
   return (
-    <button type="button" className="navbar-icon theme-toggle" onClick={toggleTheme} aria-label="Trocar entre tema claro e escuro">
+    <button type="button" className="navbar-icon theme-toggle" onClick={toggleTheme} aria-label={t.theme}>
       <Sun className="icon-sun" size={18} aria-hidden="true" />
       <Moon className="icon-moon" size={18} aria-hidden="true" />
     </button>

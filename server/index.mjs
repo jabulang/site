@@ -1,5 +1,6 @@
 // Serves the built site (dist/). Run `npm run build` first, then `npm start`.
 //
+// - "/" sends you to "/pt/" or "/en/", by the language you picked or your browser's.
 // - "/docs/texto" sends you to "/docs/texto/", where the page is.
 // - An address that does not exist gets dist/404.html, with status 404.
 import { createServer } from "node:http";
@@ -86,6 +87,26 @@ async function refreshPackages() {
 refreshPackages();
 setInterval(refreshPackages, REFRESH).unref();
 
+// The cookie "jabu-lang" (set by the flag in the navbar) wins; then Accept-Language: Portuguese
+// goes to /pt/, anything else to /en/. Without the header at all, it's /pt/.
+function pickLang(request) {
+  const cookie = /(?:^|;\s*)jabu-lang=(pt|en)\b/.exec(request.headers.cookie ?? "");
+  if (cookie) return cookie[1];
+  const accepted = request.headers["accept-language"];
+  if (!accepted) return "pt";
+  const first = accepted
+    .split(",")
+    .map((part) => {
+      const [tag, ...rest] = part.trim().toLowerCase().split(";");
+      const q = Number(rest.find((r) => r.trim().startsWith("q="))?.split("=")[1] ?? 1);
+      return { tag, q: Number.isFinite(q) ? q : 0 };
+    })
+    .filter((item) => item.tag && item.q > 0)
+    .sort((a, b) => b.q - a.q)
+    .find((item) => item.tag.startsWith("pt") || item.tag.startsWith("en"));
+  return first?.tag.startsWith("en") ? "en" : first ? "pt" : "en";
+}
+
 const server = createServer(async (request, response) => {
   if (request.method !== "GET" && request.method !== "HEAD") {
     response.writeHead(405, { Allow: "GET, HEAD" }).end();
@@ -100,6 +121,15 @@ const server = createServer(async (request, response) => {
     return;
   }
   const path = url.pathname;
+
+  // "/" goes to the home page in the language you picked last, or in your browser's language
+  if (path === "/" || path === "/index.html") {
+    const lang = pickLang(request);
+    response
+      .writeHead(302, { Location: `/${lang}/${url.search}`, "Cache-Control": "no-store", Vary: "Cookie, Accept-Language" })
+      .end();
+    return;
+  }
 
   const entry = await load(path.endsWith("/") ? `${path}index.html` : path);
   if (entry) {

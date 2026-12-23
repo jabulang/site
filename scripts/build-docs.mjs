@@ -438,7 +438,7 @@ await writeFile(
   JSON.stringify(pages.map((p) => ({ url: p.url, title: p.title, group: p.group, text: plainText(p.html, true) }))),
 );
 
-const urls = ["/", ...pages.map((p) => p.url)];
+const urls = ["/pt/", "/en/", ...pages.map((p) => p.url)];
 // sitemap.xml lists two sitemaps: the docs (made here) and the packages (made by marketplace.mjs,
 // and again by the server every 30 minutes)
 await writeFile(
@@ -454,7 +454,7 @@ await writeFile(
   join(OUT, "sitemap-docs.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${SITE}${u}</loc><changefreq>weekly</changefreq><priority>${u === "/" ? "1.0" : "0.8"}</priority></url>`).join("\n")}
+${urls.map((u) => `  <url><loc>${SITE}${u}</loc><changefreq>weekly</changefreq><priority>${u === "/pt/" || u === "/en/" ? "1.0" : "0.8"}</priority></url>`).join("\n")}
 </urlset>
 `,
 );

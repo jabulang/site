@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Navbar } from "./components/Navbar";
 import { Bench, Brasil, Community, Footer, Hero, Library, Start, Tour, Why } from "./components/Sections";
 import { type Release, useLatestRelease } from "./useLatestRelease";
+import { type Lang, LangProvider } from "./i18n";
 
 // Sections slide in once, as they come into view. Without JavaScript they are just there.
 function useReveal() {
@@ -48,12 +49,12 @@ function useRipple() {
   }, []);
 }
 
-export default function App({ initialRelease = null }: { initialRelease?: Release | null }) {
+export default function App({ initialRelease = null, lang }: { initialRelease?: Release | null; lang: Lang }) {
   const release = useLatestRelease(initialRelease);
   useReveal();
   useRipple();
   return (
-    <>
+    <LangProvider value={lang}>
       <Navbar release={release} />
       <main id="conteudo">
         <Hero />
@@ -66,6 +67,6 @@ export default function App({ initialRelease = null }: { initialRelease?: Releas
         <Community />
       </main>
       <Footer release={release} />
-    </>
+    </LangProvider>
   );
 }

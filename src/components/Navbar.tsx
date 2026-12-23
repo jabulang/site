@@ -4,20 +4,23 @@ import { site } from "../site";
 import type { Release } from "../useLatestRelease";
 import { DiscordIcon, GithubIcon, Logo } from "./Icons";
 import { ThemeToggle } from "./Theme";
-
-const links = [
-  { href: "/docs/", label: "Documentação", Icon: BookOpen },
-  { href: "/marketplace/", label: "Pacotes", Icon: Package },
-  { href: "#exemplos", label: "Exemplos", Icon: Code2 },
-  { href: "#desempenho", label: "Desempenho", Icon: Gauge },
-  { href: "#comunidade", label: "Comunidade", Icon: Users },
-];
+import { LanguagePicker, LanguageRow } from "./Language";
+import { useLang, useTexts } from "../i18n";
 
 /* At the top of the page the navbar sits there with the page. Once it has scrolled away, it comes
    back from the top as a floating bar, and it only goes back to normal at the very top. The two
    different limits keep it from blinking. While the phone menu is open the page does not scroll,
    so the bar cannot change under the menu. */
 export function Navbar({ release }: { release: Release | null }) {
+  const t = useTexts();
+  const lang = useLang();
+  const links = [
+    { href: "/docs/", label: t.nav.docs, Icon: BookOpen },
+    { href: "/marketplace/", label: t.nav.packages, Icon: Package },
+    { href: "#exemplos", label: t.nav.examples, Icon: Code2 },
+    { href: "#desempenho", label: t.nav.performance, Icon: Gauge },
+    { href: "#comunidade", label: t.nav.community, Icon: Users },
+  ];
   const [open, setOpen] = useState(false);
   const [floating, setFloating] = useState(false);
   const openRef = useRef(false);
@@ -62,20 +65,20 @@ export function Navbar({ release }: { release: Release | null }) {
 
   return (
     <header className={`navbar navbar-home${floating ? " is-floating" : ""}${open ? " is-open" : ""}`}>
-      <a className="skip" href="#conteudo">Pular para o conteúdo</a>
+      <a className="skip" href="#conteudo">{t.skip}</a>
       <div className="navbar-bar">
         <div className="navbar-left">
-          <a href="/" className="navbar-logo" aria-label="Jabu, ir para o início">
+          <a href={`/${lang}/`} className="navbar-logo" aria-label={t.nav.home}>
             <Logo />
           </a>
           {release && (
-            <a className="navbar-version" href={release.url} title="Ver o que mudou nesta versão">
+            <a className="navbar-version" href={release.url} title={t.nav.version}>
               v{release.version}
             </a>
           )}
         </div>
 
-        <nav className="navbar-links" aria-label="Principal">
+        <nav className="navbar-links" aria-label={t.nav.main}>
           {links.map(({ href, label, Icon }) => (
             <a key={href} href={href}>
               <Icon size={16} aria-hidden="true" />
@@ -85,14 +88,15 @@ export function Navbar({ release }: { release: Release | null }) {
         </nav>
 
         <div className="navbar-actions">
+          <LanguagePicker />
           <ThemeToggle />
           <a className="navbar-icon navbar-social" href={site.discord} aria-label="Discord da Jabu"><DiscordIcon size={18} /></a>
           <a className="navbar-icon navbar-social" href={site.github} aria-label="Jabu no GitHub"><GithubIcon size={18} /></a>
-          <a className="button button-primary navbar-cta" href="#instalar">Instalar</a>
+          <a className="button button-primary navbar-cta" href="#instalar">{t.nav.install}</a>
           <button
             className="navbar-menu"
             type="button"
-            aria-label={open ? "Fechar menu" : "Abrir menu"}
+            aria-label={open ? t.nav.menuClose : t.nav.menuOpen}
             aria-expanded={open}
             aria-controls="menu-celular"
             onClick={() => setOpen(!open)}
@@ -102,7 +106,7 @@ export function Navbar({ release }: { release: Release | null }) {
         </div>
       </div>
 
-      {open && <button type="button" className="navbar-backdrop" aria-label="Fechar menu" tabIndex={-1} onClick={() => setOpen(false)} />}
+      {open && <button type="button" className="navbar-backdrop" aria-label={t.nav.menuClose} tabIndex={-1} onClick={() => setOpen(false)} />}
       <div id="menu-celular" className="navbar-sheet" hidden={!open}>
         {links.map(({ href, label, Icon }) => (
           <a key={href} href={href} onClick={() => setOpen(false)}>
@@ -114,7 +118,8 @@ export function Navbar({ release }: { release: Release | null }) {
           <a href={site.discord}><DiscordIcon size={18} /> Discord</a>
           <a href={site.github}><GithubIcon size={18} /> GitHub</a>
         </div>
-        <a className="button button-primary" href="#instalar" onClick={() => setOpen(false)}>Instalar a Jabu</a>
+        <LanguageRow />
+        <a className="button button-primary" href="#instalar" onClick={() => setOpen(false)}>{t.nav.installLong}</a>
       </div>
     </header>
   );

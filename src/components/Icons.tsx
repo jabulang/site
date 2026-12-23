@@ -70,3 +70,19 @@ export function BrazilFlag({ width = 28, className }: { width?: number; classNam
     </svg>
   );
 }
+
+// The flag of the United States, simplified for 20 pixels: stripes and the blue corner.
+export function UsFlag({ width = 28, className }: { width?: number; className?: string }) {
+  const height = Math.round((width * 14) / 20);
+  const stripes = [0, 2, 4, 6, 8, 10, 12].map((i) => <rect key={i} y={(i * 14) / 13} width="20" height={14 / 13} fill="#b22234" />);
+  return (
+    <svg className={className} width={width} height={height} viewBox="0 0 20 14" role="img" aria-label="Bandeira dos Estados Unidos">
+      <clipPath id="us-flag"><rect width="20" height="14" rx="1.6" /></clipPath>
+      <g clipPath="url(#us-flag)">
+        <rect width="20" height="14" fill="#fff" />
+        {stripes}
+        <rect width="8.4" height={(14 * 7) / 13} fill="#3c3b6e" />
+      </g>
+    </svg>
+  );
+}

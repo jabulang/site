@@ -2,10 +2,13 @@ import { Check, Copy } from "lucide-react";
 import { useEffect, useState } from "react";
 import { installers, type Platform } from "../site";
 import { AppleIcon, LinuxIcon, WindowsIcon } from "./Icons";
+import { useLang, useTexts } from "../i18n";
 
 const icons = { windows: WindowsIcon, linux: LinuxIcon, mac: AppleIcon };
 
 export function Install() {
+  const t = useTexts();
+  const lang = useLang();
   const [platform, setPlatform] = useState<Platform>("windows");
   const [copied, setCopied] = useState(false);
 
@@ -27,7 +30,7 @@ export function Install() {
 
   return (
     <div className="install" id="instalar">
-      <div className="install-tabs" role="tablist" aria-label="Escolha seu sistema">
+      <div className="install-tabs" role="tablist" aria-label={t.install.choose}>
         {(Object.keys(installers) as Platform[]).map((key) => {
           const Icon = icons[key];
           return (
@@ -51,11 +54,11 @@ export function Install() {
           <span className="cmd">{current.tool}</span>
           <span className="rest">{current.rest}</span>
         </code>
-        <button type="button" className="install-copy" onClick={copy} aria-label={copied ? "Copiado" : "Copiar comando"}>
+        <button type="button" className="install-copy" onClick={copy} aria-label={copied ? t.install.copied : t.install.copy}>
           {copied ? <Check size={16} /> : <Copy size={16} />}
         </button>
       </div>
-      <p className="install-note">{current.note}</p>
+      <p className="install-note">{current.note[lang]}</p>
     </div>
   );
 }

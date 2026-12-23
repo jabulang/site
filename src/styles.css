@@ -3454,3 +3454,119 @@ td.is-jabu .compare-text {
   background: var(--wash-2);
   font-size: 0.88em;
 }
+
+/* Language: the flag in the navbar opens Português / English */
+
+.lang-picker {
+  position: relative;
+}
+
+.lang-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--texto-2);
+  font: 600 12px var(--mono);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.lang-button:hover,
+.lang-button[aria-expanded="true"] {
+  color: var(--polpa);
+  background: var(--wash-2);
+}
+
+.lang-button svg:first-child {
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--linha);
+}
+
+.lang-button[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 180px;
+  padding: 6px;
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  background: var(--noite);
+  box-shadow: 0 20px 40px -20px var(--sombra);
+  animation: sheet-in 0.18s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.lang-menu[hidden] {
+  display: none;
+}
+
+.lang-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--polpa);
+  font: 500 14px var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.lang-menu button:hover {
+  background: var(--wash-2);
+}
+
+.lang-menu button svg:first-child {
+  flex: none;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--linha);
+}
+
+.lang-menu button svg:last-child:not(:first-child) {
+  margin-left: auto;
+  color: var(--brilho);
+}
+
+.navbar-sheet-row button {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  background: none;
+  color: var(--polpa);
+  font: 500 14px var(--sans);
+  cursor: pointer;
+}
+
+.navbar-sheet-row button.is-current {
+  border-color: var(--brilho);
+  background: color-mix(in srgb, var(--roxo) 12%, transparent);
+}
+
+.navbar-sheet-row button svg {
+  border-radius: 3px;
+}
+
+@media (max-width: 960px) {
+  .navbar-actions .lang-picker {
+    display: none;
+  }
+}

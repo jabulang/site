@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/build-docs.mjs && node scripts/marketplace.mjs",
+    "build": "vite build && node scripts/langs.mjs && node scripts/build-docs.mjs && node scripts/marketplace.mjs",
     "start": "node server/index.mjs",
     "check": "tsc -b",
     "lint": "oxlint",

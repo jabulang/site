@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { BookOpen, Code2, Gauge, Heart, Moon, Package, Sun, Users } from "lucide-react";
+import { BookOpen, Check, ChevronDown, Code2, Gauge, Heart, Moon, Package, Sun, Users } from "lucide-react";
 import { siDiscord, siGithub } from "simple-icons";
 // What the docs and the package pages share: the navbar, the <head> tags, code highlighting
 // and turning HTML into a short description.
@@ -132,9 +132,9 @@ export function header({ badge, menu }) {
   const links = [
     ["/docs/", "Documentação", BookOpen, badge === "docs"],
     ["/marketplace/", "Pacotes", Package, badge === "pacotes"],
-    ["/#exemplos", "Exemplos", Code2, false],
+    ["/pt/#exemplos", "Exemplos", Code2, false],
     ["/docs/guias/desempenho/", "Desempenho", Gauge, false],
-    ["/#comunidade", "Comunidade", Users, false],
+    ["/pt/#comunidade", "Comunidade", Users, false],
   ];
   const nav = links
     .map(([href, label, Icon, current]) => `<a href="${href}"${current ? ' aria-current="page"' : ""}>${icon(Icon)}${label}</a>`)
@@ -143,15 +143,16 @@ export function header({ badge, menu }) {
       <a class="skip" href="#conteudo">Pular para o conteúdo</a>
       <div class="navbar-bar">
         <div class="navbar-left">
-          <a href="/" class="navbar-logo" aria-label="Jabu, ir para o início"><img class="for-dark" src="/logo.svg" alt="Jabu" width="76" height="35" /><img class="for-light" src="/logo-claro.svg" alt="Jabu" width="76" height="35" /></a>
+          <a href="/pt/" class="navbar-logo" aria-label="Jabu, ir para o início"><img class="for-dark" src="/logo.svg" alt="Jabu" width="76" height="35" /><img class="for-light" src="/logo-claro.svg" alt="Jabu" width="76" height="35" /></a>
           ${badge ? `<span class="navbar-section">${badge}</span>` : ""}
         </div>
         <nav class="navbar-links" aria-label="Principal">
           ${nav}
         </nav>
         <div class="navbar-actions">
+          ${languagePicker()}
           <button type="button" class="navbar-icon theme-toggle" data-theme-toggle aria-label="Trocar entre tema claro e escuro">${icon(Sun, 18).replace("<svg", '<svg class="icon-sun"')}${icon(Moon, 18).replace("<svg", '<svg class="icon-moon"')}</button>
-          <a class="button button-primary navbar-cta" href="/#instalar">Instalar</a>
+          <a class="button button-primary navbar-cta" href="/pt/#instalar">Instalar</a>
           ${menu ? `<button class="docs-menu-button" type="button" aria-expanded="false" aria-controls="docs-nav" aria-label="Abrir o menu da documentação">${icon(BookOpen, 16)}<span>Menu</span></button>` : ""}
         </div>
       </div>
@@ -160,17 +161,27 @@ export function header({ badge, menu }) {
 }
 
 // The theme button and the wave on buttons, the same as on the home page (src/App.tsx).
-const SHARED = `(function(){var b=document.querySelector("[data-theme-toggle]");if(b)b.addEventListener("click",function(){var d=document.documentElement,t=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#FBF9FE":"#120A1C");try{localStorage.setItem("jabu-tema",t)}catch(e){}});document.addEventListener("pointerdown",function(e){var t=e.target&&e.target.closest&&e.target.closest(".button");if(!t)return;var r=t.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,w=document.createElement("span");w.className="ripple";w.style.width=w.style.height=s+"px";w.style.left=(e.clientX-r.left-s/2)+"px";w.style.top=(e.clientY-r.top-s/2)+"px";t.appendChild(w);w.addEventListener("animationend",function(){w.remove()})})})()`;
+const SHARED = `(function(){var b=document.querySelector("[data-theme-toggle]");if(b)b.addEventListener("click",function(){var d=document.documentElement,t=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#FBF9FE":"#120A1C");try{localStorage.setItem("jabu-tema",t)}catch(e){}});document.addEventListener("pointerdown",function(e){var t=e.target&&e.target.closest&&e.target.closest(".button");if(!t)return;var r=t.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,w=document.createElement("span");w.className="ripple";w.style.width=w.style.height=s+"px";w.style.left=(e.clientX-r.left-s/2)+"px";w.style.top=(e.clientY-r.top-s/2)+"px";t.appendChild(w);w.addEventListener("animationend",function(){w.remove()})});var lb=document.querySelector("[data-lang-toggle]"),lm=document.querySelector(".lang-menu");if(lb&&lm){lb.addEventListener("click",function(){var o=lm.hidden;lm.hidden=!o;lb.setAttribute("aria-expanded",String(o))});document.addEventListener("pointerdown",function(e){if(!lm.hidden&&!e.target.closest(".lang-picker")){lm.hidden=true;lb.setAttribute("aria-expanded","false")}});lm.querySelectorAll("[data-lang]").forEach(function(b){b.addEventListener("click",function(){var l=b.getAttribute("data-lang");document.cookie="jabu-lang="+l+"; path=/; max-age=31536000; samesite=lax";try{localStorage.setItem("jabu-lang",l)}catch(e){}if(l==="en")location.assign("/en/");else{lm.hidden=true;lb.setAttribute("aria-expanded","false")}})})}})()`;
 
 const brand = (path, label) =>
   `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="${label}"><path d="${path}"/></svg>`;
 const flag = (width) =>
   `<svg width="${width}" height="${Math.round((width * 14) / 20)}" viewBox="0 0 20 14" role="img" aria-label="Bandeira do Brasil"><rect width="20" height="14" rx="1.6" fill="#009c3b"/><path d="M10 1.4 18.2 7 10 12.6 1.8 7Z" fill="#ffdf00"/><circle cx="10" cy="7" r="3.45" fill="#002776"/><path d="M6.62 6.35c2.3-.42 4.85.08 6.78 1.47" fill="none" stroke="#fff" stroke-width=".62"/></svg>`;
 
+const usFlag = (width) => {
+  const stripes = [0, 2, 4, 6, 8, 10, 12].map((i) => `<rect y="${((i * 14) / 13).toFixed(3)}" width="20" height="${(14 / 13).toFixed(3)}" fill="#b22234"/>`).join("");
+  return `<svg width="${width}" height="${Math.round((width * 14) / 20)}" viewBox="0 0 20 14" role="img" aria-label="Bandeira dos Estados Unidos"><clipPath id="us-flag"><rect width="20" height="14" rx="1.6"/></clipPath><g clip-path="url(#us-flag)"><rect width="20" height="14" fill="#fff"/>${stripes}<rect width="8.4" height="${((14 * 7) / 13).toFixed(3)}" fill="#3c3b6e"/></g></svg>`;
+};
+
+/* The docs and the package pages are in Portuguese only: the flag shows PT, and English goes to /en/. */
+function languagePicker() {
+  return `<div class="lang-picker"><button type="button" class="lang-button" data-lang-toggle aria-label="Idioma: Português" aria-haspopup="menu" aria-expanded="false">${flag(20)}<span>PT</span>${icon(ChevronDown, 14)}</button><div class="lang-menu" role="menu" hidden><button type="button" role="menuitemradio" aria-checked="true" data-lang="pt">${flag(22)}Português${icon(Check, 15)}</button><button type="button" role="menuitemradio" aria-checked="false" data-lang="en">${usFlag(22)}English</button></div></div>`;
+}
+
 const DISCORD = "https://discord.gg/EQHv5rhUmX";
 const GITHUB = "https://github.com/jabulang/jabu";
 const COLUMNS = [
-  ["Linguagem", [["/docs/comecando/", "Começando"], ["/docs/", "Documentação"], ["/#exemplos", "Exemplos"], ["/docs/guias/desempenho/", "Desempenho"]]],
+  ["Linguagem", [["/docs/comecando/", "Começando"], ["/docs/", "Documentação"], ["/pt/#exemplos", "Exemplos"], ["/docs/guias/desempenho/", "Desempenho"]]],
   ["Ecossistema", [["/marketplace/", "Pacotes"], ["/docs/guias/editores/", "Editores e VS Code"], ["/docs/guias/deploy/", "Deploy e Docker"], [`${GITHUB}/releases`, "Versões"]]],
   ["Comunidade", [[DISCORD, "Discord"], [GITHUB, "GitHub"], ["/docs/guias/pacotes/", "Publicar um pacote"], [`${GITHUB}/blob/main/CHANGELOG.md`, "O que mudou"]]],
 ];
@@ -183,7 +194,7 @@ export function footer() {
   return `    <footer class="footer">
       <div class="footer-inner">
         <div class="footer-brand">
-          <a href="/" class="footer-logo" aria-label="Jabu, ir para o início"><img class="for-dark" src="/logo.svg" alt="Jabu" width="84" height="39" /><img class="for-light" src="/logo-claro.svg" alt="Jabu" width="84" height="39" /></a>
+          <a href="/pt/" class="footer-logo" aria-label="Jabu, ir para o início"><img class="for-dark" src="/logo.svg" alt="Jabu" width="84" height="39" /><img class="for-light" src="/logo-claro.svg" alt="Jabu" width="84" height="39" /></a>
           <p>Uma linguagem simples de ler que vira um executável nativo.</p>
           <div class="footer-social"><a href="${DISCORD}" aria-label="Discord da Jabu">${brand(siDiscord.path, "Discord")}</a><a href="${GITHUB}" aria-label="Jabu no GitHub">${brand(siGithub.path, "GitHub")}</a><span class="footer-flag">${flag(22)} Feita no Brasil</span></div>
         </div>
