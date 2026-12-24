@@ -77,6 +77,35 @@ import matematica: dobro as duas_vezes
 
 Nesse caso só o que você escolheu fica disponível. Se depois quiser `matematica.outra_coisa`, adiciona `outra_coisa` na lista ou faz o import normal também.
 
+## Uma lib com vários arquivos: `pub import`
+
+Uma lib grande fica dividida em arquivos, mas quem usa quer escrever só `import jabcord`. Pra isso o arquivo principal da lib marca os arquivos dela com `pub import`, igual o `export ... from` do JavaScript:
+
+```
+// jabcord.jabu, o arquivo principal da lib
+pub import "./client.jabu"
+pub import "./types/"
+import "./internal/segredo.jabu"
+
+pub fn versao(): str {
+    return "0.1.0"
+}
+```
+
+Quem usa a lib chega em tudo que tem `pub` nesses arquivos pelo nome da lib:
+
+```
+import jabcord
+
+fn main() {
+    let app = jabcord.new_client("token")      // está em client.jabu
+    let config = jabcord.Config {}             // está em types/config.jabu
+    print(jabcord.versao())
+}
+```
+
+Também funciona com `import jabcord: Config, new_client`. O que não tem `pub` continua privado, e um arquivo importado sem `pub` (o `internal/segredo.jabu` ali) fica só pra lib usar. Um arquivo com `pub import` pode ter os seus próprios, e a Jabu segue até o fim. Se dois arquivos tiverem o mesmo nome, vale o do arquivo principal e depois o primeiro `pub import` da lista.
+
 ## Importando uma pasta inteira
 
 Num bot com muitos eventos ou comandos, dá pra deixar um arquivo pra cada um numa pasta e importar a pasta toda, com `/` no fim:
@@ -134,7 +163,39 @@ import "@/commands/"
 
 Assim dá pra fazer uma lib de bot que acha os comandos sozinha. Quem usa só cria `commands/ping.jabu` com um `pub fn command()`, e a lib, no `start`, percorre `commands.command()`. Ninguém precisa escrever handler nem registrar comando por comando.
 
-A pasta é escolhida por quem escreve a lib, porque é lida na compilação. Se ela não existir no projeto, o erro diz qual pasta criar. Os arquivos da pasta podem importar a própria lib pra usar os tipos dela.
+Os arquivos da pasta podem importar a própria lib pra usar os tipos dela. Se a pasta não existir no projeto, o erro diz qual pasta criar.
+
+## Pastas escolhidas pelo projeto: arquivo de config
+
+Quando é quem usa a lib que escolhe as pastas, a lib define um arquivo de config com nome fixo, como o `seyfert.config` do JavaScript. O projeto escreve as pastas nele, e o import da lib usa esses valores entre `{ }`.
+
+O projeto cria `jabcord.config.jabu` na pasta dele:
+
+```
+import jabcord
+
+pub const config = jabcord.Config {
+    locations: { base: "src", commands: "commands", events: "events" }
+}
+```
+
+E a lib importa o config e as pastas que ele diz:
+
+```
+import "@/jabcord.config.jabu" as settings
+import "@/{config.locations.base}/{config.locations.commands}/"
+import "@/{config.locations.base}/{config.locations.events}/"
+
+pub fn start() {
+    for c in commands.command() {
+        print("comando {c.name}")
+    }
+}
+```
+
+O `{config.locations.base}` é o `pub const config` de um arquivo importado antes, seguido campo por campo. Cada pasta é chamada pelo último nome: `commands` e `events` acima. Use `as` pra dar outro nome.
+
+A Jabu lê o config quando compila, então o valor tem que ser um texto fixo, como `"src"`, sem chamar função nem montar o texto com `{ }`. Também não pode sair da pasta do projeto: nada de `..` ou de começar com `/`. Um campo que ficou no valor padrão da struct não conta: escreva ele no config. Se faltar alguma coisa, o erro diz qual campo é.
 
 ## A biblioteca padrão
 
